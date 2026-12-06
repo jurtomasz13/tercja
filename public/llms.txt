@@ -1,0 +1,21 @@
+# Tercja
+
+> Tercja is a web app (PWA) for learning piano on a digital piano connected over USB-MIDI. Songs come from MIDI files. Anyone can publish a song source: an HTTP server implementing the Song Source API v1 (three GET endpoints, JSON plus MIDI files, CORS required). The app's users add a source by pasting its base URL.
+
+Implementing a source in short:
+
+- `GET {base}/source` returns `{"apiVersion": 1, "name": "..."}`.
+- `GET {base}/songs?q=&page=&pageSize=` returns `{"items": [SongSummary], "page", "pageSize", "total"}`; `SongSummary` requires `id` (pattern `^[A-Za-z0-9._-]{1,100}$`) and `title`; optional `composer`, `difficulty` (1-5), `durationSec`, `tags`, `license`.
+- `GET {base}/songs/{id}/midi` returns `audio/midi`, at most 2 MB. Two note tracks are read as right hand (higher) and left hand.
+- Errors: HTTP 400/404/500 with `{"error": {"code": "...", "message": "..."}}`; the message is shown to the user, write it in Polish.
+- Every response, errors included, needs `Access-Control-Allow-Origin: *`. HTTPS is required except for localhost.
+
+## API
+
+- [OpenAPI 3.1 contract](api/openapi.yaml): the binding definition of the Song Source API v1
+- [Integrator guide (Polish)](api/song-source-api.md): endpoints, field rules, how the app reads MIDI files, Python example, curl checks
+
+## Reference implementation
+
+- `source-server/server.ts` in the Tercja repository: a dependency-free Node.js 24 server serving a folder with `catalog.json` and MIDI files
+- `source-server/server.test.ts`: contract test running the app's own client against the server

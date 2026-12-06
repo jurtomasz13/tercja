@@ -1,0 +1,226 @@
+openapi: 3.1.0
+info:
+  title: Song Source API
+  version: 1.0.0
+  summary: Protokół, przez który aplikacja Tercja wyszukuje i pobiera utwory MIDI z zewnętrznych źródeł.
+  description: |
+    Źródło piosenek to serwer HTTP z trzema adresami: opis źródła, wyszukiwanie i pobranie pliku MIDI.
+    Użytkownik aplikacji wkleja adres bazowy źródła (na przykład `https://nuty.example.org/tercja`),
+    a aplikacja dokleja do niego ścieżki opisane niżej.
+
+    Wymagania dla każdego źródła:
+
+    - https (dla `http://localhost` i `http://127.0.0.1` aplikacja robi wyjątek, do testów),
+    - nagłówek `Access-Control-Allow-Origin: *` na każdej odpowiedzi, także na błędach,
+    - odpowiedzi JSON w UTF-8, pola nieznane aplikacji są pomijane,
+    - błędy w formacie `Error` z odpowiednim kodem HTTP.
+
+    Przewodnik z przykładami: `song-source-api.md` obok tego pliku.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8787
+    description: przykładowy serwer z repozytorium (`npm run source-server`)
+paths:
+  /source:
+    get:
+      operationId: getSourceInfo
+      summary: Opis źródła
+      description: Aplikacja woła ten adres przy dodawaniu źródła, żeby sprawdzić, czy działa, i pokazać jego nazwę.
+      responses:
+        "200":
+          description: Opis źródła.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SourceInfo"
+              example:
+                apiVersion: 1
+                name: Utwory wbudowane Tercji
+                description: Proste utwory z domeny publicznej do nauki.
+                homepage: https://github.com/example/tercja
+  /songs:
+    get:
+      operationId: searchSongs
+      summary: Wyszukiwanie utworów
+      description: |
+        Zwraca utwory pasujące do zapytania `q`, stronami. Puste albo brakujące `q` zwraca wszystkie utwory.
+        Sposób dopasowania wybiera źródło; przykładowy serwer szuka w tytule, kompozytorze i tagach,
+        bez rozróżniania wielkości liter i polskich znaków.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+          example: oda
+        - name: page
+          in: query
+          required: false
+          description: Numer strony, od 1.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          description: Liczba utworów na stronie.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Strona wyników.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchPage"
+              example:
+                items:
+                  - id: oda-do-radosci
+                    title: Oda do radości
+                    composer: Ludwig van Beethoven
+                    difficulty: 1
+                    durationSec: 34.5
+                    tags: [klasyka, łatwe]
+                    license: public-domain
+                page: 1
+                pageSize: 20
+                total: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /songs/{songId}/midi:
+    get:
+      operationId: getSongMidi
+      summary: Pobranie pliku MIDI
+      parameters:
+        - name: songId
+          in: path
+          required: true
+          description: Identyfikator z pola `id` w wynikach wyszukiwania.
+          schema:
+            $ref: "#/components/schemas/SongId"
+      responses:
+        "200":
+          description: Plik MIDI (format 0 albo 1), najwyżej 2 MB.
+          content:
+            audio/midi:
+              schema:
+                type: string
+                contentMediaType: audio/midi
+        "404":
+          description: Nie ma utworu o takim identyfikatorze.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error:
+                  code: not_found
+                  message: Nie ma utworu o identyfikatorze "abc".
+components:
+  responses:
+    BadRequest:
+      description: Zły parametr zapytania.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error:
+              code: bad_request
+              message: Parametr pageSize musi być liczbą od 1 do 50.
+  schemas:
+    SongId:
+      type: string
+      pattern: "^[A-Za-z0-9._-]{1,100}$"
+      description: Stały identyfikator utworu w tym źródle. Aplikacja zapamiętuje go, żeby nie pobierać utworu dwa razy.
+    SourceInfo:
+      type: object
+      required: [apiVersion, name]
+      properties:
+        apiVersion:
+          type: integer
+          const: 1
+          description: Wersja protokołu. Aplikacja odrzuca źródła z inną wersją.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: Nazwa źródła pokazywana w aplikacji.
+        description:
+          type: [string, "null"]
+          maxLength: 500
+        homepage:
+          type: [string, "null"]
+          format: uri
+          description: Strona źródła dla ludzi.
+    SongSummary:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          $ref: "#/components/schemas/SongId"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        composer:
+          type: [string, "null"]
+          maxLength: 200
+        difficulty:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 5
+          description: Trudność od 1 (pierwsze lekcje) do 5 (zaawansowane).
+        durationSec:
+          type: [number, "null"]
+          minimum: 0
+          description: Czas trwania w sekundach przy oryginalnym tempie.
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 20
+        license:
+          type: [string, "null"]
+          maxLength: 100
+          description: Licencja pliku, najlepiej identyfikator SPDX (`CC-BY-4.0`) albo `public-domain`.
+    SearchPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SongSummary"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+          description: Liczba wszystkich pasujących utworów, na wszystkich stronach.
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Stały kod błędu do obsługi w kodzie, na przykład `not_found`, `bad_request`.
+            message:
+              type: string
+              description: Opis błędu dla człowieka. Aplikacja pokazuje go użytkownikowi.

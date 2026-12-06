@@ -1,0 +1,32 @@
+{
+  "name": "tercja",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "songs": "node scripts/build-songs.ts",
+    "api:types": "npx --yes openapi-typescript@7.13.0 public/api/openapi.yaml -o src/library/sourceApi.generated.ts",
+    "source-server": "node source-server/server.ts"
+  },
+  "dependencies": {
+    "@tonejs/midi": "2.0.28",
+    "idb": "8.0.4",
+    "smplr": "1.3.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tsconfig/svelte": "5.0.9",
+    "@types/node": "26.6.11",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  }
+}

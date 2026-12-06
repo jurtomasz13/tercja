@@ -1,0 +1,70 @@
+# Tercja
+
+Aplikacja do nauki gry na pianinie cyfrowym podłączonym kablem USB. Pokazuje na żywo wciskane klawisze, prowadzi przez
+utwory z plików MIDI spadającymi nutami, ocenia grę i zapisuje postępy. Sprawdzana z Yamaha P-145.
+
+Działa w przeglądarce Google Chrome albo Microsoft Edge na komputerze i w Google Chrome na telefonie z Androidem.
+Można ją zainstalować jak zwykłą aplikację (ikona na ekranie) i używać bez internetu. Nie działa na iPhonie ani
+w Firefoksie na Androidzie, bo te przeglądarki nie czytają urządzeń MIDI.
+
+## Co potrafi
+
+- Podgląd klawiszy na żywo, także pedału, i wolna gra z nagrywaniem do biblioteki.
+- Trzy tryby ćwiczenia: "Czekam na Ciebie" (utwór czeka na właściwe klawisze), "Graj w tempie" (utwór leci, aplikacja
+  liczy procent poprawnych nut, pokazuje "za wcześnie" i "za późno") i "Tylko słuchaj".
+- Ćwiczenie jednej ręki, gdy aplikacja gra drugą; zamiana rąk; transpozycja.
+- Przewijanie do dowolnego miejsca i taktu, pętla na wybranych taktach, tempo od 25% do 150%, automatyczne
+  przyspieszanie po udanej pętli, metronom i odliczanie.
+- Dźwięk utworu, akompaniamentu i własnej partii do włączenia osobno.
+- Po utworze: wynik, medal (80/90/96/100%) i takty z największą liczbą błędów, z przyciskiem "Ćwicz takt".
+- Biblioteka: utwory wbudowane, własne pliki `.mid`, wyszukiwarka w źródłach, ulubione, sortowanie.
+- Postępy: minuty dziennie na tle celu, seria dni, wyniki każdego utworu na wykresie, historia grania.
+- Kalibracja opóźnienia, nazwy nut po polsku (C D E F G A H), angielsku albo Do Re Mi, kopia zapasowa do pliku.
+- Pięć motywów wyglądu: Studio (jasny, domyślny), Noc, Koncert, Papier i Kontrast dla słabszego wzroku.
+
+## Uruchomienie na komputerze
+
+Potrzebny jest Node.js 24 lub nowszy.
+
+```
+npm install
+npm run dev
+```
+
+Aplikacja działa pod adresem `http://localhost:5173`. Podłącz pianino kablem USB do gniazda USB TO HOST, kliknij
+"Połącz z pianinem" i zezwól przeglądarce na dostęp do urządzeń MIDI.
+
+## Na telefonie
+
+Telefon potrzebuje aplikacji opublikowanej pod adresem `https://` (przeglądarka nie da dostępu do MIDI ze zwykłego
+`http://` w sieci domowej). Wersję do publikacji buduje `npm run build`, wynik jest w folderze `dist/` i można go
+wystawić na dowolnym hostingu stron statycznych, na przykład GitHub Pages. Pianino podłącza się do telefonu kablem
+USB przez przejściówkę OTG.
+
+## Źródła utworów i API
+
+Wyszukiwarka korzysta ze źródeł: serwerów zgodnych z Song Source API. Każdy może zrobić własne źródło.
+
+- Przewodnik dla integratorów: [public/api/song-source-api.md](public/api/song-source-api.md)
+- Kontrakt OpenAPI 3.1: [public/api/openapi.yaml](public/api/openapi.yaml)
+- Skrót dla agentów AI: [public/llms.txt](public/llms.txt)
+- Przykładowy serwer: [source-server/](source-server/README.md), uruchamiany `npm run source-server`
+
+## Dla programistów
+
+| Co | Polecenie |
+|---|---|
+| testy | `npm test` |
+| sprawdzenie typów | `npm run check` |
+| utwory wbudowane | `npm run songs` |
+| typy API z kontraktu | `npm run api:types` |
+
+Dokumentacja projektu: `docs/ARCHITEKTURA.md`, `docs/MAPA_KODU.md`, `docs/JAK_DODAC.md`, `docs/KONWENCJE.md`,
+`docs/GLOSARIUSZ.md`, `docs/modules/`, decyzje w `docs/adr/`, bieżący stan w `docs/STATUS.md`.
+
+## Licencje
+
+Kod aplikacji: licencja MIT, treść w pliku `LICENSE`.
+
+Dźwięk fortepianu: próbki Splendid Grand Piano (domena publiczna), pobierane przez bibliotekę smplr. Utwory
+wbudowane: melodie z domeny publicznej w prostych aranżacjach przygotowanych dla tej aplikacji.

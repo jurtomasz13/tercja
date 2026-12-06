@@ -1,0 +1,93 @@
+{
+  "songs": [
+    {
+      "id": "twinkle-twinkle",
+      "title": "Twinkle, Twinkle, Little Star",
+      "composer": "melodia tradycyjna",
+      "difficulty": 1,
+      "durationSec": 28.8,
+      "tags": [
+        "dla dzieci",
+        "pierwsze kroki"
+      ],
+      "license": "public-domain",
+      "file": "twinkle-twinkle.mid"
+    },
+    {
+      "id": "panie-janie",
+      "title": "Panie Janie",
+      "composer": "melodia tradycyjna",
+      "difficulty": 1,
+      "durationSec": 19.2,
+      "tags": [
+        "dla dzieci",
+        "pierwsze kroki"
+      ],
+      "license": "public-domain",
+      "file": "panie-janie.mid"
+    },
+    {
+      "id": "oda-do-radosci",
+      "title": "Oda do radości",
+      "composer": "Ludwig van Beethoven",
+      "difficulty": 1,
+      "durationSec": 38.4,
+      "tags": [
+        "klasyka",
+        "pierwsze kroki"
+      ],
+      "license": "public-domain",
+      "file": "oda-do-radosci.mid"
+    },
+    {
+      "id": "jingle-bells",
+      "title": "Jingle Bells (refren)",
+      "composer": "James Lord Pierpont",
+      "difficulty": 2,
+      "durationSec": 32,
+      "tags": [
+        "święta"
+      ],
+      "license": "public-domain",
+      "file": "jingle-bells.mid"
+    },
+    {
+      "id": "menuet-g-dur",
+      "title": "Menuet G-dur (lewa ręka uproszczona)",
+      "composer": "Christian Petzold",
+      "difficulty": 3,
+      "durationSec": 28.8,
+      "tags": [
+        "klasyka",
+        "barok"
+      ],
+      "license": "public-domain",
+      "file": "menuet-g-dur.mid"
+    },
+    {
+      "id": "dla-elizy",
+      "title": "Dla Elizy (początek)",
+      "composer": "Ludwig van Beethoven",
+      "difficulty": 3,
+      "durationSec": 12.3,
+      "tags": [
+        "klasyka"
+      ],
+      "license": "public-domain",
+      "file": "dla-elizy.mid"
+    },
+    {
+      "id": "preludium-c-dur",
+      "title": "Preludium C-dur BWV 846 (takty 1-8)",
+      "composer": "Johann Sebastian Bach",
+      "difficulty": 3,
+      "durationSec": 29.1,
+      "tags": [
+        "klasyka",
+        "barok"
+      ],
+      "license": "public-domain",
+      "file": "preludium-c-dur.mid"
+    }
+  ]
+}

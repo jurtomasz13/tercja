@@ -1,0 +1,75 @@
+import { db } from '../library/db';
+import type { NoteNaming } from '../midi/noteNames';
+import type { HandsChoice, PracticeMode } from '../practice/engine';
+import type { Theme } from '../ui/theme';
+
+export interface PracticePreferences {
+  mode: PracticeMode;
+  hands: HandsChoice;
+  metronome: boolean;
+  countIn: boolean;
+  accompaniment: boolean;
+  guideSound: boolean;
+  speedUp: boolean;
+}
+
+export interface Settings {
+  theme: Theme;
+  noteNaming: NoteNaming;
+  showNoteNames: boolean;
+  fullKeyboard: boolean;
+  /** Seconds of music visible above the keyboard. */
+  lookAheadSec: number;
+  latencyMs: number;
+  dailyGoalMin: number;
+  /** Play the app's piano sound for keys pressed on the instrument (it usually has its own speakers). */
+  keySound: boolean;
+  /** 0..1 */
+  volume: number;
+  practice: PracticePreferences;
+  seededBuiltins: string[];
+}
+
+const SETTINGS_KEY = 'settings';
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'studio',
+  noteNaming: 'polish',
+  showNoteNames: true,
+  fullKeyboard: false,
+  lookAheadSec: 3,
+  latencyMs: 0,
+  dailyGoalMin: 15,
+  keySound: false,
+  volume: 0.8,
+  practice: {
+    mode: 'wait',
+    hands: 'both',
+    metronome: false,
+    countIn: true,
+    accompaniment: true,
+    guideSound: false,
+    speedUp: false,
+  },
+  seededBuiltins: [],
+};
+
+export const settings: Settings = $state(structuredClone(DEFAULT_SETTINGS));
+
+/** Stored settings from an older app version may lack newer fields; those take their default value. */
+export async function loadSettings(): Promise<void> {
+  const stored = await (await db()).get('settings', SETTINGS_KEY);
+  const merged = stored
+    ? { ...DEFAULT_SETTINGS, ...stored, practice: { ...DEFAULT_SETTINGS.practice, ...stored.practice } }
+    : structuredClone(DEFAULT_SETTINGS);
+  Object.assign(settings, merged);
+}
+
+export async function updateSettings(patch: Partial<Settings>): Promise<void> {
+  Object.assign(settings, patch);
+  await (await db()).put('settings', $state.snapshot(settings), SETTINGS_KEY);
+}
+
+export async function updatePracticePreferences(patch: Partial<PracticePreferences>): Promise<void> {
+  await updateSettings({ practice: { ...settings.practice, ...patch } });
+}

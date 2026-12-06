@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tercja",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "source-server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "source-server"],
+      "port": 8787
+    }
+  ]
+}

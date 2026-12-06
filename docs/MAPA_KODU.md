@@ -1,0 +1,85 @@
+# Mapa kodu: co gdzie jest
+
+Przed napisaniem nowej funkcji, typu, stałej albo komponentu sprawdź tutaj, a potem przeszukaj kod, bo mapa jest
+indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej mapy w tej samej zmianie.
+
+## 1. Katalogi
+
+| Katalog | Co zawiera | Czego tu NIE ma |
+|---|---|---|
+| `src/` | aplikacja w przeglądarce | kodu serwera |
+| `src/song/` | model utworu, czytanie MIDI, takty | oceny gry, dźwięku |
+| `src/practice/` | silnik ćwiczenia, ocena, odtwarzacz, wolna gra, kalibracja | rysowania |
+| `src/midi/` | wejście z pianina i ekranu, nazwy nut | logiki ćwiczenia |
+| `src/audio/` | dźwięk fortepianu i metronom | decyzji, kiedy grać (to `practice/player.svelte.ts`) |
+| `src/library/` | baza IndexedDB, biblioteka utworów, źródła, klient API źródeł, kopia zapasowa | interfejsu |
+| `src/progress/` | historia sesji i statystyki | wykresów (to `src/ui/components`) |
+| `src/settings/` | ustawienia użytkownika | |
+| `src/shared/` | `AppError` | czegokolwiek z dziedziny |
+| `src/ui/` | ekrany (`screens/`), komponenty (`components/`), geometria klawiatury, formatowanie, pasek błędów | dostępu do bazy i sieci |
+| `public/songs/` | utwory wbudowane i `catalog.json`, generowane przez `npm run songs` | ręcznie edytowanych plików MIDI |
+| `public/api/` | kontrakt `openapi.yaml` i przewodnik dla integratorów | |
+| `public/llms.txt` | opis API dla agentów AI | |
+| `scripts/` | `build-songs.ts`: definicje utworów wbudowanych | |
+| `source-server/` | przykładowy serwer źródła i test kontraktu | kodu aplikacji |
+| `docs/` | dokumentacja projektu | |
+
+## 2. Moduły
+
+| Moduł | Odpowiedzialność | Katalog | Publiczny kontrakt (punkt wejścia) | Dokument |
+|---|---|---|---|---|
+| song | `Song` z pliku MIDI: nuty, ręce, takty, miary | `src/song` | `parseMidi`, typy w `song.ts` | `docs/modules/practice.md` |
+| practice | ocena gry, tryby, pętle, odtwarzanie utworu, wolna gra | `src/practice` | `PracticeEngine`, `Player`, `FreePlay`, `accuracy`, `medalFor`, `estimateLatency` | `docs/modules/practice.md` |
+| midi | klawisze z pianina (Web MIDI) i z ekranu | `src/midi` | `emitKey`, `onKey`, `heldKeys`, `connectMidi` | |
+| audio | fortepian (smplr), metronom | `src/audio` | `startAudio`, `playNote`, `click`, `connectKeySound` | |
+| library | utwory, źródła, kopia zapasowa, baza | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
+| progress | sesje i statystyki | `src/progress` | `SessionWriter`, `listSessions`, `practiceByDay`, `streak`, `songProgress` | |
+| settings | ustawienia | `src/settings` | `settings`, `updateSettings`, `updatePracticePreferences` | |
+| ui | ekrany, komponenty, motywy | `src/ui` | `App.svelte` wybiera ekran i włącza motyw (`applyTheme`) | |
+
+## 3. Wspólne elementy: używaj, nie twórz od nowa
+
+| Element | Gdzie | Do czego / jak użyć |
+|---|---|---|
+| wywołanie API źródeł | `src/library/sourceClient.ts` | `fetchSourceInfo`, `searchSource`, `downloadSongMidi`; sprawdza odpowiedzi |
+| typy API źródeł | `src/library/sourceApi.generated.ts` | generowane, nie edytować; `npm run api:types` |
+| błędy dla użytkownika | `src/shared/appError.ts`, `src/ui/errors.svelte.ts` | rzucaj `AppError` z polskim tekstem; w UI `attempt(async () => ...)` albo `reportError` |
+| ustawienia | `src/settings/settings.svelte.ts` | czytaj `settings`, zmieniaj `updateSettings` |
+| baza | `src/library/db.ts` | `db()`; nowy magazyn = nowa wersja bazy i wpis w `STORE_NAMES` |
+| klawisze | `src/midi/keyInput.ts` | `onKey` do nasłuchu, `emitKey` jako jedyne wejście |
+| nazwy nut | `src/midi/noteNames.ts` | `noteName(pitch, naming, withOctave)` |
+| wyszukiwanie binarne po czasie | `src/song/song.ts` | `lowerBound`, `measureAt`, `measureRange` |
+| geometria klawiatury | `src/ui/keyboardLayout.ts` | `keyRange`, `layoutKeys`, `keyAt` |
+| formatowanie | `src/ui/format.ts` | czas, procenty, minuty, daty, licencja, liczba z odmienionym rzeczownikiem (`formatDays`, `formatAttempts`, `formatNotes`, `formatSemitones`) |
+| zapis sesji | `src/progress/sessions.ts` | `SessionWriter`: jeden na podejście, `save` dodaje albo poprawia wpis, `startNew` zaczyna następny |
+| kolory i wymiary | `src/app.css` | zmienne CSS: wymiary w `:root`, kolory w blokach `[data-theme=...]`, klasa `on-stage` przełącza na kolory sceny odtwarzacza; Canvas czyta kolory przez `getComputedStyle` przy montowaniu |
+| motywy | `src/ui/theme.ts`, `src/ui/components/ThemePicker.svelte` | lista `THEMES`, `applyTheme`; wybór w ustawieniach |
+| wybór opcji | `src/ui/components/Choice.svelte` | grupa przycisków z jednym wybranym |
+| wykresy | `src/ui/components/BarChart.svelte`, `LineChart.svelte` | słupki dzienne, linia wyników |
+| dane testowe utworu | `src/song/testing.ts` | `makeSong([[pitch, start, duration, hand], ...])` |
+
+## 4. Reguły biznesowe używane w kilku miejscach (każda w jednym miejscu)
+
+| Reguła | Gdzie (plik / typ) | Test |
+|---|---|---|
+| dokładność = trafione / (trafione + pominięte + złe) | `src/practice/score.ts` `accuracy` | `engine.test.ts`, `stats.test.ts` |
+| medale 80/90/96/100% | `src/practice/score.ts` `MEDAL_MIN_ACCURACY`, `medalFor` | |
+| przypisanie rąk (dwie ścieżki albo podział na C4) | `src/song/parseMidi.ts` | `parseMidi.test.ts` |
+| akord w trybie czekania, okno czasowe, za wcześnie / za późno, opóźnienie wejścia, przyspieszanie pętli | `src/practice/engine.ts` | `engine.test.ts` |
+| seria dni, minuty dzienne | `src/progress/stats.ts` | `stats.test.ts` |
+| minimalna długość zapisanej sesji (10 s), jedno podejście = jeden wpis | `src/progress/sessions.ts` `MIN_SESSION_SEC`, `SessionWriter` | `sessions.test.ts` |
+| odmiana rzeczownika po liczbie (1 podejście, 2 podejścia, 5 podejść) | `src/ui/format.ts` `countOf` | `format.test.ts` |
+| limit pliku MIDI 2 MB | `src/library/sourceClient.ts` `MAX_MIDI_BYTES`, sprawdzany w `src/library/songs.ts` `addSong` | |
+| kalibracja opóźnienia (mediana) | `src/practice/latency.ts` | `latency.test.ts` |
+
+## 5. Wspólne stałe, enumy, słowniki
+
+| Nazwa | Gdzie | Znaczenie |
+|---|---|---|
+| `PracticeMode`, `HandsChoice`, `MODE_LABELS`, `HANDS_LABELS` | `src/practice/engine.ts` | tryby i wybór rąk z polskimi nazwami |
+| `SessionMode` | `src/progress/sessions.ts` | tryby zapisywane w historii (bez "słuchaj", z wolną grą) |
+| `NoteNaming`, `NAMING_LABELS` | `src/midi/noteNames.ts` | systemy nazw nut |
+| `MEDAL_LABELS` | `src/practice/score.ts` | polskie nazwy medali |
+| `LOWEST_PITCH`, `HIGHEST_PITCH` | `src/song/song.ts` | zakres 88 klawiszy |
+| `STORE_NAMES` | `src/library/db.ts` | magazyny bazy (kopia zapasowa przechodzi po wszystkich) |
+| `Theme`, `THEMES` | `src/ui/theme.ts` | motywy i ich polskie nazwy |

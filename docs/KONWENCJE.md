@@ -1,0 +1,55 @@
+# Konwencje tego projektu
+
+Tylko ustalenia specyficzne dla projektu. Zasady ogólne są w `~/.claude/CLAUDE.md` i `~/.claude/rules/`, nie
+powtarzaj ich tutaj.
+
+## Wybrane biblioteki i wzorce (jedno rozwiązanie na jedną rzecz)
+
+| Do czego | Używamy (wersja, licencja) | Nie używamy | ADR |
+|---|---|---|---|
+| interfejs | Svelte 5.60.2 (MIT), runy, bez routera (stan ekranu w `App.svelte`) | SvelteKit, React | ADR-001 |
+| język | TypeScript 6.0.3 (Apache-2.0), `strict` | TypeScript 7 (svelte-check go jeszcze nie obsługuje) | ADR-001 |
+| budowanie | Vite 8.4.1 (MIT), vite-plugin-pwa 2.0.0 (MIT) | ręczny service worker | ADR-001 |
+| czytanie i zapis MIDI | @tonejs/midi 2.0.28 (MIT) | midi-file, własny parser | ADR-001 |
+| dźwięk fortepianu | smplr 1.3.0 (MIT), `SplendidGrandPiano` z `CacheStorage` | Tone.js, soundfont-player | ADR-001 |
+| dane | idb 8.0.4 (ISC), tylko przez `src/library/db.ts` | localStorage, Dexie | ADR-001 |
+| wykresy | własne SVG w `src/ui/components/BarChart.svelte` i `LineChart.svelte` | biblioteki wykresów | ADR-001 |
+| rysowanie nut i klawiatury | Canvas 2D w `src/ui/components/PianoCanvas.svelte` | WebGL, DOM na każdy klawisz | ADR-001 |
+| błędy | `AppError` z polskim komunikatem (`src/shared/appError.ts`), pokazywany przez `reportError` | `alert`, ciche łapanie | |
+| typy API źródeł | generowane z `public/api/openapi.yaml` poleceniem `npm run api:types` | ręcznie pisane typy | |
+| testy i asercje | Vitest 5.1.2 (MIT), środowisko `node`, plik `*.test.ts` obok testowanego | jsdom, testy komponentów | |
+
+Uwaga o bezpieczeństwie: `npm audit` zgłasza podatności średniej wagi w `glob` i `minimatch`, które przychodzą
+z `workbox-build` (część vite-plugin-pwa). Działają tylko przy budowaniu na komputerze programisty, nie trafiają do
+aplikacji. Poprawka wymagałaby cofnięcia vite-plugin-pwa do 1.1.0.
+
+## Nazewnictwo specyficzne
+
+- Pliki komponentów Svelte: PascalCase (`PianoCanvas.svelte`); ekrany kończą się na `Screen`.
+- Moduły ze stanem reaktywnym (runy poza komponentem) mają rozszerzenie `.svelte.ts`.
+- Czas w utworze zawsze w sekundach (`position`, `start`, `duration`), czas rzeczywisty w milisekundach
+  z `performance.now()`, daty jako znacznik ms (`Date.now()`).
+- Teksty w interfejsie po polsku, cudzysłowy proste `"..."` w całym projekcie.
+
+## Wyjątki od zasad globalnych i rozstrzygnięcia właściciela
+
+Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
+
+| Zasada / pytanie | Rozstrzygnięcie | Dlaczego | Data |
+|---|---|---|---|
+| technologia, dane, API | aplikacja webowa, dane na urządzeniu z kopią, otwarty protokół źródeł (ADR-001) | wybór właściciela | 2026-12-06 |
+| `rules/typescript-svelte.md`: jedna warstwa z cache do API | `src/library/sourceClient.ts` bez cache i deduplikacji | zapytania do źródeł padają tylko po kliknięciu "Szukaj" albo "Pobierz" | 2026-12-06 |
+| przykładowy serwer źródła | `source-server/` ma własną funkcję normalizacji tekstu do wyszukiwania zamiast importu z `src/` | serwer ma dać się skopiować i uruchomić bez reszty repozytorium; import typów znika przy uruchomieniu | 2026-12-06 |
+
+## Polecenia
+
+| Co | Polecenie |
+|---|---|
+| instalacja | `npm install` |
+| uruchomienie lokalne | `npm run dev` (adres `http://localhost:5173`) |
+| budowanie | `npm run build` (wynik w `dist/`) |
+| sprawdzenie typów | `npm run check` |
+| testy | `npm test` albo `npx vitest run src/practice` dla jednego katalogu |
+| utwory wbudowane | `npm run songs` (generuje `public/songs/`) |
+| typy API źródeł | `npm run api:types` |
+| przykładowy serwer źródła | `npm run source-server` (adres `http://localhost:8787`) |

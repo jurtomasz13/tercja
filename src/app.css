@@ -1,0 +1,421 @@
+/*
+ * Colours come only from the tokens below. A theme (html[data-theme]) sets the palette; --rule and --rule-thin in
+ * the first :root block are computed from it. The studio palette is also the fallback before a theme is applied.
+ * `.on-stage` re-maps the page tokens to the dark stage of the player, so buttons and choices there need no
+ * colours of their own. Every theme block sets the whole palette, because ThemePicker previews a theme inside
+ * another one. Hand colours keep their meaning in every theme (right orange, left blue), because the
+ * app's texts name them.
+ */
+:root {
+  --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text: 17px;
+  --small: 14px;
+  --gap: 16px;
+  --touch: 48px;
+  --rule: var(--rule-width) solid var(--line-strong);
+  --rule-thin: 1px solid var(--line);
+  --font-modern: 'Segoe UI Variable Display', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-classic: Georgia, 'Times New Roman', serif;
+  --shadow-overlay: 0 12px 40px rgb(0 0 0 / 30%);
+
+  font-family: var(--font);
+  font-size: var(--text);
+  line-height: 1.45;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+:root,
+[data-theme='studio'] {
+  --bg: #f4f5f7;
+  --bg-alt: #e9ebef;
+  --surface: #ffffff;
+  --field: #ffffff;
+  --fg: #14161b;
+  --fg-soft: #5c6270;
+  --line: #e1e4e9;
+  --line-strong: #c3c8d1;
+  --accent: #7445e8;
+  --on-accent: #ffffff;
+  --primary: #14161b;
+  --on-primary: #ffffff;
+  --bar: #ffffff;
+  --on-bar: #14161b;
+  --bar-line: #e1e4e9;
+  --right-hand: #f08a3c;
+  --left-hand: #3d7fe0;
+  --ok: #1e9a5a;
+  --miss: #d24646;
+  --pressed: #f2b318;
+  --stage: #101217;
+  --stage-surface: #191c23;
+  --stage-line: #252934;
+  --stage-text: #8b91a1;
+  --stage-fg: #eef0f4;
+  --other-notes: #3a3f4c;
+  --key-white: #fbfbfc;
+  --key-black: #16181d;
+  --key-edge: #c9cdd5;
+  --note-label: #101217;
+  --font-display: var(--font-modern);
+  --display-tracking: -0.02em;
+  --rule-width: 1px;
+  --shadow: 0 1px 2px rgb(20 22 27 / 6%), 0 4px 16px rgb(20 22 27 / 5%);
+  color-scheme: light;
+}
+
+[data-theme='night'] {
+  --bg: #0e1014;
+  --bg-alt: #1d2129;
+  --surface: #161920;
+  --field: #11141a;
+  --fg: #e9ebf0;
+  --fg-soft: #979eaf;
+  --line: #262a34;
+  --line-strong: #3a3f4c;
+  --accent: #b08cff;
+  --on-accent: #0e1014;
+  --primary: #e9ebf0;
+  --on-primary: #0e1014;
+  --bar: #0e1014;
+  --on-bar: #e9ebf0;
+  --bar-line: #262a34;
+  --right-hand: #f59a54;
+  --left-hand: #5b9bf5;
+  --ok: #3cc47a;
+  --miss: #ef6363;
+  --pressed: #f5c03a;
+  --stage: #08090c;
+  --stage-surface: #14171d;
+  --stage-line: #1f232c;
+  --stage-text: #7f8697;
+  --stage-fg: #e9ebf0;
+  --other-notes: #333845;
+  --key-white: #e4e6eb;
+  --key-black: #0b0c0f;
+  --key-edge: #9aa0ad;
+  --note-label: #08090c;
+  --font-display: var(--font-modern);
+  --display-tracking: -0.02em;
+  --rule-width: 1px;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+[data-theme='concert'] {
+  --bg: #13110f;
+  --bg-alt: #24201b;
+  --surface: #1b1815;
+  --field: #161411;
+  --fg: #f2ece1;
+  --fg-soft: #ab9f8c;
+  --line: #2e2a24;
+  --line-strong: #4a4338;
+  --accent: #d6a84e;
+  --on-accent: #13110f;
+  --primary: #d6a84e;
+  --on-primary: #13110f;
+  --bar: #0d0c0a;
+  --on-bar: #f2ece1;
+  --bar-line: #2e2a24;
+  --right-hand: #e5835f;
+  --left-hand: #7aa6dc;
+  --ok: #6cbf7c;
+  --miss: #e06a5a;
+  --pressed: #f0c75e;
+  --stage: #0a0908;
+  --stage-surface: #171512;
+  --stage-line: #24201b;
+  --stage-text: #8f8574;
+  --stage-fg: #f2ece1;
+  --other-notes: #3b362e;
+  --key-white: #f4efe4;
+  --key-black: #0d0c0a;
+  --key-edge: #a59a86;
+  --note-label: #0a0908;
+  --font-display: var(--font-classic);
+  --display-tracking: 0;
+  --rule-width: 1px;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+[data-theme='paper'] {
+  --bg: #f3efe6;
+  --bg-alt: #e6dfd0;
+  --surface: #fbf8f1;
+  --field: #fffdf8;
+  --fg: #1a1814;
+  --fg-soft: #57514a;
+  --line: #1a1814;
+  --line-strong: #1a1814;
+  --accent: #c8361c;
+  --on-accent: #f3efe6;
+  --primary: #1a1814;
+  --on-primary: #f3efe6;
+  --bar: #1a1814;
+  --on-bar: #f3efe6;
+  --bar-line: #57514a;
+  --right-hand: #e0622f;
+  --left-hand: #3c6fc4;
+  --ok: #2f8a55;
+  --miss: #8c2f2f;
+  --pressed: #f0b429;
+  --stage: #14120f;
+  --stage-surface: #1f1c18;
+  --stage-line: #2b2822;
+  --stage-text: #b9b2a5;
+  --stage-fg: #f3efe6;
+  --other-notes: #5d584f;
+  --key-white: #f3efe6;
+  --key-black: #1a1814;
+  --key-edge: #1a1814;
+  --note-label: #f3efe6;
+  --font-display: var(--font-classic);
+  --display-tracking: 0;
+  --rule-width: 2px;
+  --shadow: none;
+  color-scheme: light;
+}
+
+[data-theme='contrast'] {
+  --bg: #ffffff;
+  --bg-alt: #e6e6e6;
+  --surface: #ffffff;
+  --field: #ffffff;
+  --fg: #000000;
+  --fg-soft: #2b2b2b;
+  --line: #000000;
+  --line-strong: #000000;
+  --accent: #0033cc;
+  --on-accent: #ffffff;
+  --primary: #000000;
+  --on-primary: #ffffff;
+  --bar: #ffffff;
+  --on-bar: #000000;
+  --bar-line: #000000;
+  --right-hand: #ff7a00;
+  --left-hand: #00a2ff;
+  --ok: #007a1f;
+  --miss: #c40000;
+  --pressed: #ffd000;
+  --stage: #000000;
+  --stage-surface: #000000;
+  --stage-line: #4d4d4d;
+  --stage-text: #d9d9d9;
+  --stage-fg: #ffffff;
+  --other-notes: #6b6b6b;
+  --key-white: #ffffff;
+  --key-black: #000000;
+  --key-edge: #000000;
+  --note-label: #000000;
+  --font-display: var(--font-modern);
+  --display-tracking: 0;
+  --rule-width: 2px;
+  --shadow: none;
+  --text: 19px;
+  --small: 16px;
+  color-scheme: light;
+}
+
+.on-stage {
+  --bg: var(--stage);
+  --bg-alt: var(--stage-line);
+  --surface: var(--stage-surface);
+  --field: var(--stage);
+  --fg: var(--stage-fg);
+  --fg-soft: var(--stage-text);
+  --line: var(--stage-line);
+  --line-strong: color-mix(in srgb, var(--stage-text) 55%, var(--stage));
+  --primary: var(--accent);
+  --on-primary: var(--on-accent);
+  --rule: var(--rule-width) solid var(--line-strong);
+  --rule-thin: 1px solid var(--line);
+  --shadow: none;
+
+  color-scheme: dark;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+body {
+  margin: 0;
+}
+
+/* Header on top, the screen fills the rest, so full-height screens need not know how tall the header is. */
+#app {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--display-tracking);
+  line-height: 1.15;
+  margin: 0;
+}
+
+h2 {
+  font-size: 30px;
+}
+
+h3 {
+  font-size: 21px;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-soft);
+}
+
+.muted {
+  color: var(--fg-soft);
+}
+
+button,
+.button {
+  font: inherit;
+  font-weight: 600;
+  min-height: var(--touch);
+  padding: 0 18px;
+  border: var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    color 0.12s;
+}
+
+button:hover,
+.button:hover {
+  background: var(--bg-alt);
+}
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+button.primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+.button:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input[type='text'],
+input[type='url'],
+input[type='search'],
+input[type='number'],
+select {
+  font: inherit;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: var(--rule);
+  background: var(--field);
+  color: var(--fg);
+  min-width: 0;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+  min-height: var(--touch);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px var(--gap) 64px;
+  display: grid;
+  gap: 24px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.panel {
+  border: var(--rule);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.empty {
+  border: 2px dashed var(--line-strong);
+  padding: 24px;
+  color: var(--fg-soft);
+}
