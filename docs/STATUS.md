@@ -3,7 +3,7 @@
 Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w git.
 
 - Stan na: 2026-12-06
-- Etap / cel bieżący: pierwsza wersja gotowa do wypróbowania z prawdziwym pianinem; czeka na pierwszy commit
+- Etap / cel bieżący: pierwsza wersja na GitHubie (`jurtomasz13/tercja`), gotowa do wypróbowania z prawdziwym pianinem
 
 ## Zrobione ostatnio
 
@@ -25,10 +25,9 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 ## Następne kroki
 
-1. Pierwszy commit (na prośbę właściciela).
-2. Próba z Yamahą P-145 na komputerze: połączenie, opóźnienie, czy klawisze i pedał przychodzą poprawnie.
-3. Publikacja pod adresem `https://` (np. GitHub Pages), potrzebna do telefonu; wymaga zgody właściciela.
-4. Próba na telefonie z Androidem przez przejściówkę OTG.
+1. Próba z Yamahą P-145 na komputerze: połączenie, opóźnienie, czy klawisze i pedał przychodzą poprawnie.
+2. Publikacja pod adresem `https://` (np. GitHub Pages), potrzebna do telefonu; wymaga zgody właściciela.
+3. Próba na telefonie z Androidem przez przejściówkę OTG.
 
 ## Blokery i pytania do właściciela
 
