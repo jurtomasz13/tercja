@@ -101,7 +101,10 @@
     color: var(--accent);
   }
 
+  /* The canvas sizes its bitmap from its own box, so without size containment it would keep this row from
+     shrinking when the window gets shorter and the keys would end up below the fold. */
   .keyboard {
+    contain: size;
     min-height: 240px;
   }
 </style>
