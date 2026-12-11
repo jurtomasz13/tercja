@@ -84,7 +84,8 @@ Baza IndexedDB `tercja`, schemat i wersja w `src/library/db.ts`:
 | `sources` | `url` | dodane źródła piosenek | `library/sources.ts` |
 | `settings` | `"settings"` | jeden rekord ustawień | `settings/settings.svelte.ts` |
 
-Wartości pochodne (dokładność, liczba podejść, ostatnie granie) liczy się z sesji, nie zapisuje.
+Wartości pochodne (wynik za nuty, za rytm i łączny, medal, liczba podejść, ostatnie granie, seria tygodni) liczy się
+z sesji, nie zapisuje.
 
 ## 8. Zasady przekrojowe
 

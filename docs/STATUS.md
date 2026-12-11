@@ -8,6 +8,17 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 ## Zrobione ostatnio
 
+- Ocena rytmu w trybie "Graj w tempie": okno trafienia jako część uderzenia, punkty częściowe (1 / 0,7 / 0,35),
+  osobny wynik za nuty i za rytm. Tryb czekania liczy zawahania. Medal tylko z gry w tempie, przyspieszanie pętli po
+  trzech dobrych przejściach z rzędu.
+- Po utworze: pasek taktów z kłopotami z ostatnich 5 podejść i przycisk "Ćwicz w pętli" dla najsłabszych taktów;
+  po dobrym wyniku w trybie czekania propozycja gry w tempie.
+- Postępy: cel w dniach na tydzień zamiast minut dziennie, seria tygodni, wykres dni w tygodniu, przy utworze wynik
+  najlepszy, zwykły (mediana 5) i pierwszy w dniu, wykres wyniku i tempa.
+- Ustawienia ćwiczenia bez otwartego utworu: Ustawienia, Ćwiczenie (tryb, ręce, dźwięk, widok dla każdego utworu).
+  Panel pianina mówi, dlaczego nie ma przycisku Bluetooth (przeglądarka bez Bluetooth albo pianino już podłączone).
+- Podstawa zmian: badanie aplikacji do nauki gry i prac naukowych, raport w
+  `C:\Users\ROPRO\Documents\Programowanie\badania-tercja\reports` (poza repozytorium).
 - Połączenie z pianinem przez Bluetooth MIDI (przycisk "Połącz przez Bluetooth", Web Bluetooth) obok kabla USB;
   panel pianina z instrukcjami w `PianoConnection.svelte`. Pianino właściciela to Roland FP-30X.
 - Poprawka: najlepszy wynik, medal i wykres utworu liczą się tylko z podejść zagranych do końca (wcześniej
@@ -37,19 +48,20 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 ## Następne kroki
 
-1. Próba z Rolandem FP-30X na komputerze (kabel USB-B do gniazda "USB Computer"): połączenie, opóźnienie, czy klawisze
+1. Kalibracja opóźnienia na FP-30X przez USB i przez Bluetooth (Ustawienia, Pianino), potem gra w tempie: czy progi
+   oceny rytmu (31 / 62 / 125 ms przy 120 uderzeniach na minutę) są do przyjęcia.
+2. Próba z Rolandem FP-30X na komputerze (kabel USB-B do gniazda "USB Computer"): połączenie, opóźnienie, czy klawisze
    i pedał przychodzą poprawnie.
-2. Próba Bluetooth z FP-30X na telefonie i komputerze: czy pianino jest na liście, czy połączenie trzyma, opóźnienie
+3. Próba Bluetooth z FP-30X na telefonie i komputerze: czy pianino jest na liście, czy połączenie trzyma, opóźnienie
    w porównaniu z kablem. Nie sprawdzono, czy Chrome na Windows łączy się z FP-30X bez parowania w systemie.
-3. Próba na telefonie z Androidem: kabel USB-B na USB-C albo hub USB-C z ładowaniem (Power Delivery), żeby telefon
+4. Próba na telefonie z Androidem: kabel USB-B na USB-C albo hub USB-C z ładowaniem (Power Delivery), żeby telefon
    ładował się w czasie gry.
 
 ## Blokery i pytania do właściciela
 
-- Ustawienia ćwiczenia bez wybranego utworu: gdzie je pokazać (domyślne ustawienia w zakładce Ustawienia?).
-- Rozbudowa statystyk i wykresów historii: co ma pokazywać.
-- Wolna gra: jakie ustawienia ma mieć.
-- Ocena ćwiczeń: co jeszcze sprawdzać poza trafieniem w czas (długość trzymania nuty, siła, rytm w trybie czekania).
+- Kolejne kroki z badania, do decyzji, kiedy robić: osobne ustawienia dla konkretnego utworu, stopniowe wygaszanie podpowiedzi, bogatszy metronom
+  (ósemki, akcent, metrum), w wolnej grze metronom i nazwy akordów, tendencja "spieszysz się / spóźniasz" dla taktów.
+- Stare ustawienia z celem dziennym w minutach zostają w zapisanych ustawieniach jako nieużywane pole `dailyGoalMin`.
 - Gotowe wyszukiwarki MIDI (Wikimedia Commons, Internet Archive, Mutopia): czy wbudować w aplikację.
 - Podpowiedź "Pobieram dźwięk fortepianu" pod głośnością znika po pobraniu i przesuwa to, co pod nią (drobne
   przesunięcie układu).
@@ -58,6 +70,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 | Data | Co uruchomiono | Wynik |
 |---|---|---|
+| 2026-12-11 | `npx vitest run`, `npm run check` po ocenie rytmu i nowych statystykach | 54 testy przechodzą, 0 błędów |
+| 2026-12-11 | Edge (Playwright), telefon 390x844: utwór w trybie "Graj w tempie" bez klawiszy, wyniki, Postępy | okno wyników z paskiem taktów, Postępy bez przewijania w bok (tabela przewija się sama), bez błędów w konsoli |
 | 2026-12-11 | `npx vitest run` | 47 testów przechodzi |
 | 2026-12-11 | `npm run check`, `npm run build` | 0 błędów, 0 ostrzeżeń; zbudowane |
 | 2026-12-11 | Edge (Playwright), emulacja telefonu 390x844 z dotykiem, tablet 820, komputer 1366 | wszystkie zakładki i odtwarzacz bez wychodzenia w bok, przeciąganie paska głośności palcem, przycisk Bluetooth widoczny; Bluetooth bez prawdziwego pianina niesprawdzony |

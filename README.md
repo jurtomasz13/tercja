@@ -10,15 +10,18 @@ w Firefoksie na Androidzie, bo te przeglądarki nie czytają urządzeń MIDI.
 ## Co potrafi
 
 - Podgląd klawiszy na żywo, także pedału, i wolna gra z nagrywaniem do biblioteki.
-- Trzy tryby ćwiczenia: "Czekam na Ciebie" (utwór czeka na właściwe klawisze), "Graj w tempie" (utwór leci, aplikacja
-  liczy procent poprawnych nut, pokazuje "za wcześnie" i "za późno") i "Tylko słuchaj".
+- Trzy tryby ćwiczenia: "Czekam na Ciebie" (utwór czeka na właściwe klawisze, aplikacja liczy złe klawisze
+  i zawahania), "Graj w tempie" (utwór leci, aplikacja ocenia nuty i rytm, im bliżej czasu nuty, tym więcej punktów)
+  i "Tylko słuchaj".
 - Ćwiczenie jednej ręki, gdy aplikacja gra drugą; zamiana rąk; transpozycja.
 - Przewijanie do dowolnego miejsca i taktu, pętla na wybranych taktach, tempo od 25% do 150%, automatyczne
-  przyspieszanie po udanej pętli, metronom i odliczanie.
+  przyspieszanie po trzech dobrych przejściach pętli z rzędu, metronom i odliczanie.
 - Dźwięk utworu, akompaniamentu i własnej partii do włączenia osobno.
-- Po utworze: wynik, medal (80/90/96/100%) i takty z największą liczbą błędów, z przyciskiem "Ćwicz takt".
+- Po utworze: wynik za nuty, za rytm i łączny, medal (80/90/96/100%, tylko w trybie "Graj w tempie") oraz pasek taktów
+  z kłopotami z ostatnich podejść i przyciskiem "Ćwicz w pętli".
 - Biblioteka: utwory wbudowane, własne pliki `.mid`, wyszukiwarka w źródłach, ulubione, sortowanie.
-- Postępy: minuty dziennie na tle celu, seria dni, wyniki każdego utworu na wykresie, historia grania.
+- Postępy: cel w dniach ćwiczenia na tydzień, seria tygodni, minuty dziennie, przy każdym utworze wynik najlepszy,
+  zwykły i pierwszy w dniu oraz wykres wyniku i tempa, historia grania.
 - Kalibracja opóźnienia, nazwy nut po polsku (C D E F G A H), angielsku albo Do Re Mi, kopia zapasowa do pliku.
 - Pięć motywów wyglądu: Studio (jasny, domyślny), Noc, Koncert, Papier i Kontrast dla słabszego wzroku.
 

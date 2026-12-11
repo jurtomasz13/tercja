@@ -13,8 +13,10 @@ function attempt(hits: number, finished: boolean): Omit<SessionRecord, 'id'> {
     hits,
     misses: 62,
     wrong: 1,
+    timingCredit: hits,
+    hesitations: null,
     finished,
-    weakMeasures: [2, 4, 6],
+    troubleMeasures: [2, 4, 6],
   };
 }
 
@@ -60,7 +62,7 @@ describe('SessionWriter', () => {
     const history = slowHistory();
     const writer = new SessionWriter(history.put);
 
-    writer.save({ ...attempt(1, false), practiceSec: 9 }, failOnError);
+    expect(writer.save({ ...attempt(1, false), practiceSec: 9 }, failOnError)).toBe(false);
     await vi.runAllTimersAsync();
 
     expect(history.stored.size).toBe(0);

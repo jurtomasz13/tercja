@@ -10,11 +10,12 @@
   import { NAMING_LABELS, type NoteNaming } from '../../midi/noteNames';
   import { settings, updateSettings } from '../../settings/settings.svelte';
   import { attempt } from '../errors.svelte';
-  import { formatPercent } from '../format';
+  import { formatDays, formatPercent } from '../format';
   import Choice from '../components/Choice.svelte';
   import LatencyCalibration from '../components/LatencyCalibration.svelte';
   import NoteNamesToggle from '../components/NoteNamesToggle.svelte';
   import PianoConnection from '../components/PianoConnection.svelte';
+  import PracticeSettings from '../components/PracticeSettings.svelte';
   import Stepper from '../components/Stepper.svelte';
   import Toggle from '../components/Toggle.svelte';
   import ThemePicker from '../components/ThemePicker.svelte';
@@ -78,7 +79,7 @@
   }
 
   const namings = (Object.keys(NAMING_LABELS) as NoteNaming[]).map((value) => ({ value, label: NAMING_LABELS[value] }));
-  const goals = [5, 10, 15, 20, 30, 45, 60].map((value) => ({ value, label: `${value} min` }));
+  const goals = [2, 3, 4, 5, 6, 7].map((value) => ({ value, label: formatDays(value) }));
 </script>
 
 <div class="page">
@@ -150,8 +151,17 @@
     </section>
   {:else if section === 'practice'}
     <section class="panel">
-      <h3>Cel dzienny</h3>
-      <Choice label="Chcę ćwiczyć dziennie" options={goals} value={settings.dailyGoalMin} onchange={(dailyGoalMin) => attempt(() => updateSettings({ dailyGoalMin }))} />
+      <h3>Jak zaczyna się każdy utwór</h3>
+      <p class="muted">
+        Tryb, ręce, dźwięk i widok dla każdego otwieranego utworu. W odtwarzaczu zmienisz je pod przyciskiem "Ustawienia
+        ćwiczenia", a ta zmiana też zostaje zapamiętana. Transpozycję i zamianę rąk ustawia się przy konkretnym utworze.
+      </p>
+      <PracticeSettings />
+    </section>
+    <section class="panel">
+      <h3>Cel tygodniowy</h3>
+      <Choice label="Chcę ćwiczyć w tygodniu" options={goals} value={settings.weeklyGoalDays} onchange={(weeklyGoalDays) => attempt(() => updateSettings({ weeklyGoalDays }))} />
+      <p class="muted">Liczy się każdy dzień, w którym zagrałeś choć chwilę. Dzień przerwy nie psuje serii, bo seria liczy całe tygodnie.</p>
     </section>
   {:else if section === 'songs'}
     <section class="panel">

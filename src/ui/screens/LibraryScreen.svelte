@@ -136,7 +136,7 @@
   <ol class="songs">
     {#each visible as song (song.id)}
       {@const stats = progress.get(song.id)}
-      {@const medal = medalFor(stats?.bestAccuracy ?? null)}
+      {@const medal = medalFor(stats?.bestScore ?? null)}
       <li>
         <div class="level" title="Poziom trudności">
           <span class="label">Poziom</span>
@@ -150,8 +150,8 @@
         </div>
         <div class="score">
           {#if stats}
-            <strong>{formatPercent(stats.bestAccuracy)}</strong>
-            {@const caption = medal ? MEDAL_LABELS[medal] : stats.bestAccuracy === null ? 'jeszcze nieukończony' : 'najlepszy wynik'}
+            <strong>{formatPercent(stats.bestScore)}</strong>
+            {@const caption = medal ? MEDAL_LABELS[medal] : stats.bestScore === null ? 'bez wyniku w tempie' : 'najlepszy wynik'}
             <span class="muted">{caption} · grane {stats.attempts}×</span>
           {:else}
             <span class="muted">jeszcze nie grane</span>

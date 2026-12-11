@@ -1,13 +1,18 @@
 import { click, playNote, startAudio, stopAllNotes } from '../audio/piano.svelte';
 import { onKey, type KeyEvent } from '../midi/keyInput';
-import { SessionWriter } from '../progress/sessions';
+import { SessionWriter, type SessionRecord } from '../progress/sessions';
 import { settings, type PracticePreferences } from '../settings/settings.svelte';
-import { lowerBound, measureAt, swapHands, transposeSong, type Song } from '../song/song';
+import { beatSecAt, lowerBound, measureAt, swapHands, transposeSong, type Song } from '../song/song';
 import { reportError } from '../ui/errors.svelte';
-import { PracticeEngine, type Loop, type PracticeSummary } from './engine';
+import { PracticeEngine, type HitTiming, type Loop, type PracticeSummary } from './engine';
 import type { ScoreCounts } from './score';
 
-export type Feedback = 'hit' | 'early' | 'late' | 'wrong';
+/** What the player sees after a key: `timing` is null in wait mode and for wrong keys. */
+export interface Feedback {
+  kind: 'hit' | 'wrong';
+  timing: HitTiming | null;
+  id: number;
+}
 
 /** Longest frame step; after a hidden tab or a slow frame the song does not jump ahead. */
 const MAX_FRAME_SEC = 0.1;
@@ -32,9 +37,11 @@ export class Player {
   waitingFor: number[] = $state.raw([]);
   /** Mirrors `engine.loop`: the engine is a plain object, so the screen learns about changes only from here. */
   loop: Loop | null = $state.raw(null);
-  counts: ScoreCounts = $state({ hits: 0, misses: 0, wrong: 0 });
-  feedback: { kind: Feedback; id: number } | null = $state(null);
+  counts: ScoreCounts = $state.raw()!;
+  feedback: Feedback | null = $state(null);
   results: PracticeSummary | null = $state(null);
+  /** Earlier attempts of this song, newest first, with the attempts finished here added in front. */
+  history: SessionRecord[] = $state.raw([]);
 
   readonly songId: string;
   readonly baseSong: Song;
@@ -47,11 +54,13 @@ export class Player {
   private feedbackId = 0;
   private readonly stopListening: () => void;
 
-  constructor(songId: string, song: Song, setup: PlayerSetup) {
+  constructor(songId: string, song: Song, setup: PlayerSetup, history: SessionRecord[]) {
     this.songId = songId;
     this.baseSong = song;
     this.setup = setup;
+    this.history = history;
     this.engine = this.createEngine();
+    this.counts = { ...this.engine.counts };
     this.stopListening = onKey((event) => this.handleKey(event));
     document.addEventListener('visibilitychange', this.handleVisibility);
   }
@@ -80,7 +89,7 @@ export class Player {
   }
 
   setSpeed(speed: number): void {
-    this.engine.speed = speed;
+    this.engine.setSpeed(speed);
     this.setup = { ...this.setup, speed };
   }
 
@@ -151,11 +160,9 @@ export class Player {
   }
 
   private countIn(): void {
-    const beats = this.song.beats;
-    const index = Math.min(Math.max(1, lowerBound(beats, this.position, (beat) => beat.time)), beats.length - 1);
-    const beatSec = (beats[index]!.time - beats[index - 1]!.time) / this.engine.speed;
+    const beatSec = beatSecAt(this.song, this.position) / this.engine.speed;
     const measure = this.measure;
-    const beatsInMeasure = beats.filter((beat) => measureAt(this.song.measureStarts, beat.time) === measure).length;
+    const beatsInMeasure = this.song.beats.filter((beat) => measureAt(this.song.measureStarts, beat.time) === measure).length;
     for (let i = 0; i < beatsInMeasure; i++) click(i === 0, i * beatSec);
     this.countingIn = true;
     this.countInTimer = setTimeout(() => {
@@ -205,14 +212,8 @@ export class Player {
     const realOffsetSec = (event.time - latencyMs - this.lastFrameAt) / 1000;
     const result = this.engine.press(event.pitch, this.engine.position + realOffsetSec * this.engine.speed);
     if (result.kind === 'ignored') return;
-    if (result.kind === 'wrong') this.showFeedback('wrong');
-    else if (result.timing === 'early' || result.timing === 'late') this.showFeedback(result.timing);
-    else this.showFeedback('hit');
+    this.feedback = { kind: result.kind, timing: result.kind === 'hit' ? result.timing : null, id: ++this.feedbackId };
     this.sync();
-  }
-
-  private showFeedback(kind: Feedback): void {
-    this.feedback = { kind, id: ++this.feedbackId };
   }
 
   private sync(): void {
@@ -227,7 +228,9 @@ export class Player {
   private finish(): void {
     this.playing = false;
     this.results = this.engine.summary();
-    this.saveSession();
+    // Seeking back from the results and playing on finishes the same attempt again: it replaces its earlier entry.
+    const session = this.saveSession();
+    if (session) this.history = [session, ...this.history.filter((entry) => entry.startedAt !== session.startedAt)];
   }
 
   /** An app sent to the background (phone call, other app, closed tab) pauses and keeps the attempt in the history. */
@@ -235,26 +238,26 @@ export class Player {
     if (document.visibilityState === 'hidden') this.pause();
   };
 
-  /** Saves the attempt in the history; called again later, it updates the same entry. */
-  private saveSession(): void {
-    if (this.setup.mode === 'listen') return;
+  /** Saves the attempt in the history and returns it, null when not saved; called again later, it updates the same entry. */
+  private saveSession(): Omit<SessionRecord, 'id'> | null {
+    if (this.setup.mode === 'listen') return null;
     const summary = this.engine.summary();
-    this.writer.save(
-      {
-        songId: this.songId,
-        songTitle: this.baseSong.title,
-        startedAt: this.startedAt,
-        practiceSec: Math.round(this.activeMs / 1000),
-        mode: this.setup.mode,
-        hands: this.setup.hands,
-        speed: this.engine.speed,
-        hits: summary.hits,
-        misses: summary.misses,
-        wrong: summary.wrong,
-        finished: this.engine.finished,
-        weakMeasures: summary.weakMeasures,
-      },
-      reportError,
-    );
+    const session: Omit<SessionRecord, 'id'> = {
+      songId: this.songId,
+      songTitle: this.baseSong.title,
+      startedAt: this.startedAt,
+      practiceSec: Math.round(this.activeMs / 1000),
+      mode: this.setup.mode,
+      hands: this.setup.hands,
+      speed: this.engine.speed,
+      hits: summary.hits,
+      misses: summary.misses,
+      wrong: summary.wrong,
+      timingCredit: summary.timingCredit,
+      hesitations: summary.hesitations,
+      finished: this.engine.finished,
+      troubleMeasures: summary.troubleMeasures,
+    };
+    return this.writer.save(session, reportError) ? session : null;
   }
 }

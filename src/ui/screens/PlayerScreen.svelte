@@ -2,13 +2,15 @@
   import { onMount } from 'svelte';
   import { getSong, loadSong } from '../../library/songs';
   import { noteName } from '../../midi/noteNames';
-  import { Player } from '../../practice/player.svelte';
-  import { accuracy } from '../../practice/score';
+  import { Player, type Feedback } from '../../practice/player.svelte';
+  import { score } from '../../practice/score';
+  import { listSongSessions } from '../../progress/sessions';
+  import { measureTrouble } from '../../progress/stats';
   import { settings } from '../../settings/settings.svelte';
   import { measureRange } from '../../song/song';
   import { AppError } from '../../shared/appError';
   import { attempt, reportError } from '../errors.svelte';
-  import { formatPercent } from '../format';
+  import { formatMeasures, formatPercent } from '../format';
   import { keyRange } from '../keyboardLayout';
   import PianoCanvas from '../components/PianoCanvas.svelte';
   import PracticeSettings from '../components/PracticeSettings.svelte';
@@ -18,7 +20,19 @@
 
   let { songId, onexit }: { songId: string; onexit: () => void } = $props();
 
-  const FEEDBACK_TEXT = { hit: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', wrong: 'Zły klawisz' };
+  const OFF_TEXT = {
+    good: { early: 'Trochę za wcześnie', late: 'Trochę za późno' },
+    edge: { early: 'Za wcześnie', late: 'Za późno' },
+  };
+
+  function feedbackText({ kind, timing }: Feedback): string {
+    if (kind === 'wrong') return 'Zły klawisz';
+    if (!timing) return 'Dobrze';
+    if (timing.grade === 'exact') return 'Dokładnie';
+    return OFF_TEXT[timing.grade][timing.early ? 'early' : 'late'];
+  }
+
+  const feedbackClass = ({ kind, timing }: Feedback) => (kind === 'wrong' ? 'wrong' : timing && timing.grade !== 'exact' ? 'off' : 'hit');
   const MIN_SPEED = 0.25;
   const MAX_SPEED = 1.5;
 
@@ -28,14 +42,15 @@
 
   const song = $derived(player?.song);
   const range = $derived(keyRange(song?.notes.map((note) => note.pitch) ?? [], settings.fullKeyboard));
-  const liveAccuracy = $derived(player ? accuracy(player.counts) : null);
+  const liveScore = $derived(player ? score(player.counts) : null);
+  const trouble = $derived(player && song ? measureTrouble(player.history, song.measureStarts.length) : null);
   const waitingFor = $derived((player?.waitingFor ?? []).map((pitch) => noteName(pitch, settings.noteNaming, true)).join(' + '));
 
   onMount(() => {
     void attempt(async () => {
-      const record = await getSong(songId);
+      const [record, history] = await Promise.all([getSong(songId), listSongSessions(songId)]);
       composer = record.composer;
-      player = new Player(songId, loadSong(record), { ...settings.practice, speed: 1, transpose: 0, handsSwapped: false });
+      player = new Player(songId, loadSong(record), { ...settings.practice, speed: 1, transpose: 0, handsSwapped: false }, history);
     });
     return () => player?.dispose();
   });
@@ -87,9 +102,9 @@
   const loopLabel = $derived.by(() => {
     if (!player?.loop || !song) return null;
     const { start, end } = player.loop;
-    const first = song.measureStarts.indexOf(start) + 1;
-    const last = song.measureStarts.filter((time) => time < end).length;
-    return first === last ? `Powtarzam takt ${first}` : `Powtarzam takty ${first}-${last}`;
+    const first = song.measureStarts.indexOf(start);
+    const last = song.measureStarts.filter((time) => time < end).length - 1;
+    return `Powtarzam ${formatMeasures(first, last)}`;
   });
 </script>
 
@@ -108,7 +123,7 @@
         {#if player.setup.mode !== 'listen'}
           <div><dt>Trafione</dt><dd>{player.counts.hits}</dd></div>
           <div><dt>Błędy</dt><dd>{player.counts.misses + player.counts.wrong}</dd></div>
-          <div><dt>Poprawnie</dt><dd>{formatPercent(liveAccuracy)}</dd></div>
+          <div><dt>Wynik</dt><dd>{formatPercent(liveScore)}</dd></div>
         {/if}
       </dl>
     {/if}
@@ -130,16 +145,23 @@
       {/if}
       {#if player.feedback && player.playing}
         {#key player.feedback.id}
-          <p class="feedback {player.feedback.kind}">{FEEDBACK_TEXT[player.feedback.kind]}</p>
+          <p class="feedback {feedbackClass(player.feedback)}">{feedbackText(player.feedback)}</p>
         {/key}
       {/if}
-      {#if player.results}
+      {#if player.results && trouble}
         <div class="overlay">
           <ResultsPanel
             summary={player.results}
-            onpractice={(measure) => {
+            mode={player.setup.mode}
+            {trouble}
+            onpractice={(measure, count) => {
               player!.restart();
-              loopMeasure(measure);
+              loopMeasure(measure, count);
+              player!.play();
+            }}
+            onflow={() => {
+              player!.reconfigure({ mode: 'flow' });
+              player!.restart();
               player!.play();
             }}
             onretry={() => {
@@ -309,8 +331,7 @@
     border-color: var(--ok);
   }
 
-  .feedback.early,
-  .feedback.late {
+  .feedback.off {
     border-color: var(--pressed);
   }
 

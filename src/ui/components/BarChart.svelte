@@ -1,12 +1,14 @@
 <script lang="ts">
   interface Props {
     bars: Array<{ label: string; value: number; highlight?: boolean }>;
-    /** Dashed line, for example the daily goal. */
+    /** Dashed line, for example the weekly goal. */
     goal?: number;
+    /** Every how many bars a label is shown, counted back from the last bar. */
+    labelEvery: number;
     description: string;
   }
 
-  let { bars, goal, description }: Props = $props();
+  let { bars, goal, labelEvery, description }: Props = $props();
 
   const WIDTH = 600;
   const HEIGHT = 160;
@@ -27,8 +29,8 @@
       >
         <title>{bar.label}: {Math.round(bar.value)}</title>
       </rect>
-      {#if index % 7 === bars.length % 7}
-        <text x={index * step + step / 2} y={HEIGHT + 16}>{bar.label}</text>
+      {#if (bars.length - 1 - index) % labelEvery === 0}
+        <text x={index * step + step / 2} y={HEIGHT + 18}>{bar.label}</text>
       {/if}
     {/each}
     {#if goal}
@@ -69,7 +71,7 @@
   }
 
   text {
-    font-size: 12px;
+    font-size: 16px;
     text-anchor: middle;
     fill: var(--fg-soft);
   }

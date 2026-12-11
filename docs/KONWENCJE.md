@@ -43,6 +43,11 @@ Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
 | publikacja | GitHub Pages z gałęzi `main` przez `.github/workflows/pages.yml` | zgoda właściciela, darmowe, repozytorium publiczne | 2026-12-11 |
 | pianino przez Bluetooth | przycisk w aplikacji (Web Bluetooth), nie aplikacja pomocnicza | prostsze dla użytkownika, wybór właściciela | 2026-12-11 |
 | wygląd kontrolek | styl panelu maszyny (HMI): `Toggle`, `Stepper`, `Choice`, każda opcja z widocznym opisem | prośba właściciela: zwykłe pola wyboru wyglądały źle i nie mówiły, co robią | 2026-12-11 |
+| ocena rytmu | punkty za czas jako część uderzenia (1/16, 1/8, 1/4 uderzenia, 30-250 ms), jeden poziom surowości | rekomendacja badania, wybór właściciela; wybór "łagodna / zwykła / surowa" rozważyć po kilku tygodniach używania | 2026-12-11 |
+| medal | najlepszy wynik z trybu "Graj w tempie" zagranego do końca; wykres i opis postępu też pokazują wynik zwykły (mediana 5 ostatnich) | wybór właściciela | 2026-12-11 |
+| tryb "Czekam na Ciebie" a medal | nie liczy się do medalu; pokazuje wynik za nuty, złe klawisze i zawahania | rytm nie jest w nim sprawdzany; wybór właściciela | 2026-12-11 |
+| ustawienia ćwiczenia bez utworu | w Ustawienia, Ćwiczenie ten sam `PracticeSettings` bez odtwarzacza: tryb, ręce, dźwięk i widok dla każdego utworu; transpozycja i zamiana rąk tylko przy utworze | wybór właściciela, mimo że badane aplikacje trzymają te ustawienia tylko w odtwarzaczu | 2026-12-11 |
+| cel ćwiczenia | liczba dni w tygodniu (domyślnie 4), seria liczona w tygodniach, minuty tylko jako informacja | badania nie wskazują dziennej liczby minut, zerwana seria dzienna zniechęca; wybór właściciela | 2026-12-11 |
 | przykładowy serwer źródła | `source-server/` ma własną funkcję normalizacji tekstu do wyszukiwania zamiast importu z `src/` | serwer ma dać się skopiować i uruchomić bez reszty repozytorium; import typów znika przy uruchomieniu | 2026-12-06 |
 
 ## Polecenia

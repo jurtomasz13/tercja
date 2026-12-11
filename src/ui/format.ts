@@ -19,6 +19,16 @@ export function formatDateTime(timestamp: number): string {
   return dateFormat.format(timestamp);
 }
 
+/** A day key YYYY-MM-DD as "11.12". */
+export function formatDay(day: string): string {
+  return `${Number(day.slice(8))}.${day.slice(5, 7)}`;
+}
+
+/** Measures counted from 0, shown from 1: "takt 3" or "takty 3-4". */
+export function formatMeasures(first: number, last: number): string {
+  return first === last ? `takt ${first + 1}` : `takty ${first + 1}-${last + 1}`;
+}
+
 /** Polish noun after a number: 1 podejście, 2 podejścia, 5 podejść, 12 podejść, 22 podejścia. */
 function countOf(count: number, one: string, few: string, many: string): string {
   const units = Math.abs(count) % 10;

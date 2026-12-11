@@ -47,6 +47,13 @@ export function measureAt(measureStarts: readonly number[], time: number): numbe
   return Math.max(0, next - 1);
 }
 
+/** Length in song seconds of the beat that contains `time`. */
+export function beatSecAt(song: Song, time: number): number {
+  const { beats } = song;
+  const next = Math.min(Math.max(1, lowerBound(beats, time + 1e-9, (beat) => beat.time)), beats.length - 1);
+  return beats[next]!.time - beats[next - 1]!.time;
+}
+
 export function measureRange(song: Song, measure: number, count: number): { start: number; end: number } {
   const last = song.measureStarts.length - 1;
   const first = Math.min(Math.max(0, measure), last);

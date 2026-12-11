@@ -82,8 +82,10 @@ export class FreePlay {
         hits: 0,
         misses: 0,
         wrong: 0,
+        timingCredit: null,
+        hesitations: null,
         finished: true,
-        weakMeasures: [],
+        troubleMeasures: null,
       },
       reportError,
     );

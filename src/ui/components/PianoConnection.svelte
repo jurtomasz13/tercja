@@ -44,6 +44,14 @@
     </button>
   {/if}
 </div>
+{#if !midi.bluetoothSupported}
+  <p class="muted">
+    Połączenie przez Bluetooth działa w Google Chrome i Microsoft Edge na komputerze oraz w Google Chrome na telefonie
+    z Androidem. Ta przeglądarka go nie obsługuje, dlatego nie ma tu przycisku Bluetooth.
+  </p>
+{:else if midi.devices.length > 0}
+  <p class="muted">Przycisk Bluetooth wróci po odłączeniu pianina. Dwa połączenia naraz dublowałyby klawisze.</p>
+{/if}
 
 <details>
   <summary>Jak podłączyć pianino kablem USB</summary>

@@ -1,3 +1,5 @@
+import { median } from '../shared/median';
+
 /** A key counts as an answer to a click only this close to it (milliseconds). */
 const MATCH_WINDOW_MS = 250;
 const MIN_MATCHES = 5;
@@ -16,8 +18,5 @@ export function estimateLatency(clickTimes: readonly number[], pressTimes: reado
     if (nearest !== null && Math.abs(nearest - click) <= MATCH_WINDOW_MS) delays.push(nearest - click);
   }
   if (delays.length < MIN_MATCHES) return null;
-  delays.sort((a, b) => a - b);
-  const middle = delays.length / 2;
-  const median = delays.length % 2 ? delays[Math.floor(middle)]! : (delays[middle - 1]! + delays[middle]!) / 2;
-  return Math.max(0, Math.round(median));
+  return Math.max(0, Math.round(median(delays)));
 }

@@ -21,7 +21,8 @@ export interface Settings {
   /** Seconds of music visible above the keyboard. */
   lookAheadSec: number;
   latencyMs: number;
-  dailyGoalMin: number;
+  /** Days with practice per week; a weekly goal leaves room for days off. */
+  weeklyGoalDays: number;
   /** Play the app's piano sound for keys pressed on the instrument (it usually has its own speakers). */
   keySound: boolean;
   /** 0..1 */
@@ -39,7 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fullKeyboard: false,
   lookAheadSec: 3,
   latencyMs: 0,
-  dailyGoalMin: 15,
+  weeklyGoalDays: 4,
   keySound: false,
   volume: 0.8,
   practice: {
