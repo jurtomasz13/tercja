@@ -40,7 +40,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
   i dziewięć z Mutopia Project (menuety z Notatnika Anny Magdaleny Bach, Burgmüller op. 100 nr 1-3, Czajkowski
   op. 39 nr 1 i 16, Czerny op. 821 nr 1). Utwory z Mutopii nie mają jeszcze poziomu trudności.
 - Wyszukiwarka utworów zawsze przegląda pliki MIDI w Wikimedia Commons (ponad 7000 plików), obok źródeł dodanych
-  w ustawieniach.
+  w ustawieniach. Szuka w czasie pisania (400 ms po ostatniej literze, od razu pokazuje "Szukam..."); przełączniki
+  nad polem wybierają źródła, na start wszystkie są włączone (wybór nie jest zapamiętywany).
 - Zapis sesji przy pauzie, wyjściu i schowaniu aplikacji; jedno podejście daje jeden wpis w historii.
 - Pięć motywów wyglądu (Studio domyślny, Noc, Koncert, Papier, Kontrast), wybór w ustawieniach.
 - Pasek zakładek na telefonie mieści wszystkie cztery zakładki bez przewijania.
