@@ -5,6 +5,7 @@
   import { loadSettings, settings } from './settings/settings.svelte';
   import { attempt, errorBar } from './ui/errors.svelte';
   import { applyTheme } from './ui/theme';
+  import TopBarToggle from './ui/components/TopBarToggle.svelte';
   import FreePlayScreen from './ui/screens/FreePlayScreen.svelte';
   import LibraryScreen from './ui/screens/LibraryScreen.svelte';
   import PlayerScreen from './ui/screens/PlayerScreen.svelte';
@@ -49,23 +50,29 @@
     <PlayerScreen songId={screen.songId} onexit={() => (screen = { name: 'library' })} />
   {/key}
 {:else}
-  <header class="top">
-    <span class="brand"><span class="mark" aria-hidden="true"></span>Tercja</span>
-    <nav aria-label="Główne">
-      {#each tabs as tab (tab.name)}
-        <button class:active={screen.name === tab.name} aria-current={screen.name === tab.name ? 'page' : undefined} onclick={() => (screen = tab.name === 'settings' ? { name: 'settings', section: 'piano' } : { name: tab.name })}>
-          {tab.label}
-        </button>
-      {/each}
-    </nav>
-    <button
-      class="piano"
-      class:connected={pianoConnected}
-      onclick={() => (screen = { name: 'settings', section: 'piano' })}
-    >
-      <span class="dot" aria-hidden="true"></span>{pianoLabel}
-    </button>
-  </header>
+  {#if settings.topBarHidden}
+    <!-- Keeps the first grid row, so full-height screens still fill the rest. -->
+    <div><TopBarToggle /></div>
+  {:else}
+    <header class="top">
+      <span class="brand"><span class="mark" aria-hidden="true"></span>Tercja</span>
+      <nav aria-label="Główne">
+        {#each tabs as tab (tab.name)}
+          <button class:active={screen.name === tab.name} aria-current={screen.name === tab.name ? 'page' : undefined} onclick={() => (screen = tab.name === 'settings' ? { name: 'settings', section: 'piano' } : { name: tab.name })}>
+            {tab.label}
+          </button>
+        {/each}
+      </nav>
+      <button
+        class="piano"
+        class:connected={pianoConnected}
+        onclick={() => (screen = { name: 'settings', section: 'piano' })}
+      >
+        <span class="dot" aria-hidden="true"></span>{pianoLabel}
+      </button>
+      <TopBarToggle />
+    </header>
+  {/if}
 
   <main>
     {#if ready}

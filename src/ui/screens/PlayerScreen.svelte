@@ -17,6 +17,7 @@
   import ResultsPanel from '../components/ResultsPanel.svelte';
   import Stepper from '../components/Stepper.svelte';
   import Timeline from '../components/Timeline.svelte';
+  import TopBarToggle from '../components/TopBarToggle.svelte';
 
   let { songId, onexit }: { songId: string; onexit: () => void } = $props();
 
@@ -110,24 +111,29 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="player on-stage">
-  <header class="bar">
-    <button class="back" onclick={onexit}>← Utwory</button>
-    <div class="title">
-      <h1>{song?.title ?? 'Wczytywanie...'}</h1>
-      {#if composer}<p>{composer}</p>{/if}
-    </div>
-    {#if player && song}
-      <dl class="stats">
-        <div><dt>Takt</dt><dd>{player.measure + 1} z {song.measureStarts.length}</dd></div>
-        {#if player.setup.mode !== 'listen'}
-          <div><dt>Trafione</dt><dd>{player.counts.hits}</dd></div>
-          <div><dt>Błędy</dt><dd>{player.counts.misses + player.counts.wrong}</dd></div>
-          <div><dt>Wynik</dt><dd>{formatPercent(liveScore)}</dd></div>
-        {/if}
-      </dl>
-    {/if}
-  </header>
+<div class="player on-stage" class:bare={settings.topBarHidden}>
+  {#if settings.topBarHidden}
+    <div><TopBarToggle /></div>
+  {:else}
+    <header class="bar">
+      <button class="back" onclick={onexit}>← Utwory</button>
+      <div class="title">
+        <h1>{song?.title ?? 'Wczytywanie...'}</h1>
+        {#if composer}<p>{composer}</p>{/if}
+      </div>
+      {#if player && song}
+        <dl class="stats">
+          <div><dt>Takt</dt><dd>{player.measure + 1} z {song.measureStarts.length}</dd></div>
+          {#if player.setup.mode !== 'listen'}
+            <div><dt>Trafione</dt><dd>{player.counts.hits}</dd></div>
+            <div><dt>Błędy</dt><dd>{player.counts.misses + player.counts.wrong}</dd></div>
+            <div><dt>Wynik</dt><dd>{formatPercent(liveScore)}</dd></div>
+          {/if}
+        </dl>
+      {/if}
+      <TopBarToggle />
+    </header>
+  {/if}
 
   <div class="stage">
     {#if player}
@@ -314,6 +320,11 @@
     padding: 8px 16px;
     font-weight: 700;
     font-size: 20px;
+  }
+
+  /* Below the tab of the folded top bar. */
+  .bare .banner {
+    top: 44px;
   }
 
   .feedback {

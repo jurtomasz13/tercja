@@ -27,6 +27,8 @@ export interface Settings {
   keySound: boolean;
   /** 0..1 */
   volume: number;
+  /** The bar at the top of the screen is folded into a small tab, to leave room on phones. */
+  topBarHidden: boolean;
   practice: PracticePreferences;
   seededBuiltins: string[];
 }
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyGoalDays: 4,
   keySound: false,
   volume: 0.8,
+  topBarHidden: false,
   practice: {
     mode: 'wait',
     hands: 'both',

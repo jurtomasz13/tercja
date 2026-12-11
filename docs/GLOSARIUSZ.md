@@ -46,4 +46,5 @@ Jedno pojęcie = jeden identyfikator w całym projekcie (bez synonimów).
 | nazwy nut | `NoteNaming` | `polish` (C D E F G A H), `english` (B), `solfege` (Do Re Mi) | |
 | motyw | `Theme` | zestaw kolorów i krojów pisma: `studio`, `night` (Noc), `concert` (Koncert), `paper` (Papier), `contrast` (Kontrast) | |
 | połączenie Bluetooth | `bluetooth`, `connectBluetooth`, `bluetoothPiano` | pianino wysyła klawisze bez kabla (Bluetooth MIDI) | wybór z listy przeglądarki |
+| schowany górny pasek | `topBarHidden`, `TopBarToggle` | pasek z zakładkami albo z tytułem utworu zwinięty do małej karty u góry ekranu | jedno ustawienie dla obu pasków |
 | scena | `stage` | ciemne pole odtwarzacza ze spadającymi nutami | klasa CSS `on-stage` |

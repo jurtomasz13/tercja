@@ -15,6 +15,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
   po dobrym wyniku w trybie czekania propozycja gry w tempie.
 - Postępy: cel w dniach na tydzień zamiast minut dziennie, seria tygodni, wykres dni w tygodniu, przy utworze wynik
   najlepszy, zwykły (mediana 5) i pierwszy w dniu, wykres wyniku i tempa.
+- Górny pasek (zakładki albo tytuł utworu z licznikami) da się schować przyciskiem "▴"; zostaje mała karta "▾" na
+  środku górnej krawędzi, która go rozwija. Wybór jest zapamiętany.
 - Ustawienia ćwiczenia bez otwartego utworu: Ustawienia, Ćwiczenie (tryb, ręce, dźwięk, widok dla każdego utworu).
   Panel pianina mówi, dlaczego nie ma przycisku Bluetooth (przeglądarka bez Bluetooth albo pianino już podłączone).
 - Podstawa zmian: badanie aplikacji do nauki gry i prac naukowych, raport w

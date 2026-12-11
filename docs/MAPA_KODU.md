@@ -59,6 +59,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | włącz / wyłącz | `src/ui/components/Toggle.svelte` | przełącznik z lampką WŁ./WYŁ., nazwą i opisem; zamiast pól wyboru (checkbox). Przełącznik nazw nut, używany w ustawieniach i przy utworze: `NoteNamesToggle.svelte` |
 | wartość liczbowa | `src/ui/components/Stepper.svelte` | − / pasek przeciągany palcem / +, z zakresem i krokiem; bez `description` wersja kompaktowa (tempo w odtwarzaczu); zamiast suwaków, poza paskiem utworu `Timeline` |
 | ustawienia ćwiczenia | `src/ui/components/PracticeSettings.svelte` | z `player`: zmienia bieżący utwór i zapamiętuje wybór; bez niego: ustawienia, od których zaczyna się każdy utwór |
+| chowanie górnego paska | `src/ui/components/TopBarToggle.svelte` | wstaw na końcu paska; gdy pasek jest schowany (`settings.topBarHidden`), wstaw sam komponent w miejsce paska, w pustym `div`, żeby układ ekranu zachował swój pierwszy wiersz |
 | połączenie z pianinem | `src/ui/components/PianoConnection.svelte` | stan połączenia, przyciski USB i Bluetooth, instrukcje; panel w ustawieniach |
 | wykresy | `src/ui/components/BarChart.svelte`, `LineChart.svelte` | słupki (dni, tygodnie, z linią celu), linia wartości z podanymi poziomami siatki |
 | pasek taktów z kłopotami | `src/ui/components/MeasureStrip.svelte` | takty utworu pocieniowane według `measureTrouble`, kliknięcie wybiera takt |
