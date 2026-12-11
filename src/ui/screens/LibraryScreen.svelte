@@ -4,6 +4,7 @@
   import { MEDAL_LABELS, medalFor } from '../../practice/score';
   import { listSessions } from '../../progress/sessions';
   import { songProgress, type SongProgress } from '../../progress/stats';
+  import { downloadFile } from '../download';
   import { attempt } from '../errors.svelte';
   import { formatClock, formatPercent } from '../format';
   import Choice from '../components/Choice.svelte';
@@ -60,6 +61,12 @@
   async function importFiles(files: FileList | null): Promise<void> {
     for (const file of files ?? []) await attempt(async () => void (await importMidiFile(file)));
     await attempt(refresh);
+  }
+
+  function downloadMidi(song: SongRecord): void {
+    // Characters that Windows and phones do not allow in file names.
+    const name = song.title.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'utwor';
+    downloadFile(new Blob([song.midi], { type: 'audio/midi' }), `${name}.mid`);
   }
 
   async function remove(song: SongRecord): Promise<void> {
@@ -172,6 +179,7 @@
           >
             {song.favorite ? '★' : '☆'}
           </button>
+          <button onclick={() => downloadMidi(song)} aria-label="Pobierz plik MIDI utworu {song.title}" title="Pobierz plik MIDI">Plik MIDI</button>
           <button class="remove" onclick={() => remove(song)} aria-label="Usuń utwór {song.title}" title="Usuń utwór">Usuń</button>
         </div>
       </li>

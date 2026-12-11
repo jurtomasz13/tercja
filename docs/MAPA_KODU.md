@@ -28,11 +28,11 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 
 | Moduł | Odpowiedzialność | Katalog | Publiczny kontrakt (punkt wejścia) | Dokument |
 |---|---|---|---|---|
-| song | `Song` z pliku MIDI: nuty, ręce, takty, miary | `src/song` | `parseMidi`, typy w `song.ts` | `docs/modules/practice.md` |
-| practice | ocena gry, tryby, pętle, odtwarzanie utworu, wolna gra | `src/practice` | `PracticeEngine`, `Player`, `FreePlay`, `accuracy`, `medalFor`, `estimateLatency` | `docs/modules/practice.md` |
+| song | `Song` z pliku MIDI: nuty, ręce, takty, miary; nagranie i jego zapis do MIDI | `src/song` | `parseMidi`, typy w `song.ts`, `recording.ts` (`addPass`, `alignedNotes`, `arrange`, `recordingToMidi`) | `docs/modules/practice.md` |
+| practice | ocena gry, tryby, pętle, odtwarzanie utworu, wolna gra, nagrywanie | `src/practice` | `PracticeEngine`, `Player`, `FreePlay`, `Recorder`, `accuracy`, `medalFor`, `estimateLatency` | `docs/modules/practice.md` |
 | midi | klawisze z pianina (Web MIDI przez USB, Web Bluetooth) i z ekranu | `src/midi` | `emitKey`, `onKey`, `heldKeys`, `connectMidi`, `connectBluetooth`, stan `midi` | |
 | audio | fortepian (smplr), metronom | `src/audio` | `startAudio`, `playNote`, `click`, `connectKeySound` | |
-| library | utwory, źródła, kopia zapasowa, baza | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `commonsClient.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
+| library | utwory, źródła, kopia zapasowa, baza, niedokończone nagranie | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `commonsClient.ts`, `drafts.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
 | progress | sesje i statystyki | `src/progress` | `SessionWriter`, `listSessions`, `listSongSessions`, `practiceByDay`, `practiceThisWeek`, `practiceDaysByWeek`, `weekStreak`, `songProgress`, `measureTrouble`, `worstStretch` | |
 | settings | ustawienia | `src/settings` | `settings`, `updateSettings`, `updatePracticePreferences` | |
 | ui | ekrany, komponenty, motywy | `src/ui` | `App.svelte` wybiera ekran i włącza motyw (`applyTheme`) | |
@@ -47,9 +47,10 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | typy API źródeł | `src/library/sourceApi.generated.ts` | generowane, nie edytować; `npm run api:types` |
 | błędy dla użytkownika | `src/shared/appError.ts`, `src/ui/errors.svelte.ts` | rzucaj `AppError` z polskim tekstem; w UI `attempt(async () => ...)` albo `reportError` |
 | ustawienia | `src/settings/settings.svelte.ts` | czytaj `settings`, zmieniaj `updateSettings` |
-| baza | `src/library/db.ts` | `db()`; nowy magazyn = nowa wersja bazy i wpis w `STORE_NAMES` |
+| baza | `src/library/db.ts` | `db()`; nowy magazyn = nowa wersja bazy, a jeśli ma być w kopii zapasowej, wpis w `STORE_NAMES` |
 | klawisze | `src/midi/keyInput.ts` | `onKey` do nasłuchu, `emitKey` jako jedyne wejście |
 | nazwy nut | `src/midi/noteNames.ts` | `noteName(pitch, naming, withOctave)` |
+| czas klawisza bez opóźnienia pianina | `src/practice/latency.ts` | `intendedTime(event)`: ocena gry i nagrywanie |
 | mediana | `src/shared/median.ts` | `median(values)`: kalibracja opóźnienia i wynik zwykły utworu |
 | wyszukiwanie binarne po czasie | `src/song/song.ts` | `lowerBound`, `measureAt`, `measureRange`, `beatSecAt` (długość uderzenia w danym miejscu) |
 | geometria klawiatury | `src/ui/keyboardLayout.ts` | `keyRange`, `layoutKeys`, `keyAt` |
@@ -65,6 +66,8 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | połączenie z pianinem | `src/ui/components/PianoConnection.svelte` | stan połączenia, przyciski USB i Bluetooth, instrukcje; panel w ustawieniach |
 | wykresy | `src/ui/components/BarChart.svelte`, `LineChart.svelte` | słupki (dni, tygodnie, z linią celu), linia wartości z podanymi poziomami siatki |
 | pasek taktów z kłopotami | `src/ui/components/MeasureStrip.svelte` | takty utworu pocieniowane według `measureTrouble`, kliknięcie wybiera takt |
+| panel nagrywania | `src/ui/components/RecordingPanel.svelte` | ustawienia przed nagraniem, stan nagrywania, przegląd z tytułem, wyrównaniem, dograniem ręki i zapisem |
+| zapis pliku przez przeglądarkę | `src/ui/download.ts` | `downloadFile(blob, nazwa)`: kopia zapasowa, plik MIDI utworu |
 | dane testowe utworu | `src/song/testing.ts` | `makeSong([[pitch, start, duration, hand], ...])` |
 | podstawiony `fetch` w testach | `src/library/testing.ts` | `stubFetch(jsonResponse(...), ...)`: odpowiedzi po kolei |
 
@@ -76,7 +79,9 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | punkty za czas 1 / 0,7 / 0,35 | `src/practice/score.ts` `TIMING_CREDIT` | `engine.test.ts` |
 | medale 80/90/96/100% wyniku, tylko w trybie "Graj w tempie" | `src/practice/score.ts` `MEDAL_MIN_SCORE`, `medalFor`; tryb w `stats.ts` i `ResultsPanel.svelte` | `stats.test.ts` |
 | propozycja trybu w tempie po wyniku za nuty od 90% w trybie czekania | `src/practice/score.ts` `READY_FOR_FLOW_ACCURACY` | |
-| przypisanie rąk (dwie ścieżki albo podział na C4) | `src/song/parseMidi.ts` | `parseMidi.test.ts` |
+| przypisanie rąk (nazwy ścieżek, dwie ścieżki albo podział na C4) | `src/song/parseMidi.ts` | `parseMidi.test.ts` |
+| nagranie: przejścia rąk, wyrównanie do siatki, przycięcie do taktu pierwszej nuty, plik MIDI z ręką na ścieżce | `src/song/recording.ts` | `recording.test.ts` |
+| odliczanie, czas 0 nagrania i opóźnienie pianina przy nagrywaniu | `src/practice/recorder.svelte.ts` | `recorder.test.ts` |
 | akord w trybie czekania, zawahanie, okno czasowe jako część uderzenia (30-250 ms), stopnie trafienia, takty z kłopotem, opóźnienie wejścia, przyspieszanie po 3 dobrych przejściach | `src/practice/engine.ts` | `engine.test.ts` |
 | cel w dniach na tydzień, seria tygodni, minuty dzienne | `src/progress/stats.ts` | `stats.test.ts` |
 | najlepszy, zwykły (mediana 5) i pierwszy w dniu wynik oraz wykres utworu tylko z podejść w tempie zagranych do końca | `src/progress/stats.ts` `songProgress` | `stats.test.ts` |
@@ -96,5 +101,5 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | `NoteNaming`, `NAMING_LABELS` | `src/midi/noteNames.ts` | systemy nazw nut |
 | `MEDAL_LABELS` | `src/practice/score.ts` | polskie nazwy medali |
 | `LOWEST_PITCH`, `HIGHEST_PITCH` | `src/song/song.ts` | zakres 88 klawiszy |
-| `STORE_NAMES` | `src/library/db.ts` | magazyny bazy (kopia zapasowa przechodzi po wszystkich) |
+| `STORE_NAMES` | `src/library/db.ts` | magazyny w kopii zapasowej (wszystkie poza `drafts`) |
 | `Theme`, `THEMES` | `src/ui/theme.ts` | motywy i ich polskie nazwy |

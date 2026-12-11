@@ -1,6 +1,7 @@
 import { AppError } from '../shared/appError';
 import { settings, updateSettings } from '../settings/settings.svelte';
 import { parseMidi } from '../song/parseMidi';
+import type { Recording } from '../song/recording';
 import type { Song } from '../song/song';
 import { db } from './db';
 import { MAX_MIDI_BYTES, type SongSummary } from './sourceClient';
@@ -9,7 +10,8 @@ export type SongOrigin =
   | { kind: 'builtin'; key: string }
   | { kind: 'file'; fileName: string }
   | { kind: 'source'; sourceUrl: string; remoteId: string }
-  | { kind: 'recording' };
+  /** `original` keeps the notes as played, so the grid can be changed later; recordings saved before it lack it. */
+  | { kind: 'recording'; original?: Recording };
 
 export interface SongRecord {
   id: string;

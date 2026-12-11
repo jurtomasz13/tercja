@@ -5,6 +5,7 @@ import { settings, type PracticePreferences } from '../settings/settings.svelte'
 import { beatSecAt, lowerBound, measureAt, swapHands, transposeSong, type Song } from '../song/song';
 import { reportError } from '../ui/errors.svelte';
 import { PracticeEngine, type HitTiming, type Loop, type PracticeSummary } from './engine';
+import { intendedTime } from './latency';
 import type { ScoreCounts } from './score';
 
 /** What the player sees after a key: `timing` is null in wait mode and for wrong keys. */
@@ -208,8 +209,7 @@ export class Player {
 
   private handleKey(event: KeyEvent): void {
     if (event.type !== 'on' || !this.playing) return;
-    const latencyMs = event.source === 'piano' ? settings.latencyMs : 0;
-    const realOffsetSec = (event.time - latencyMs - this.lastFrameAt) / 1000;
+    const realOffsetSec = (intendedTime(event) - this.lastFrameAt) / 1000;
     const result = this.engine.press(event.pitch, this.engine.position + realOffsetSec * this.engine.speed);
     if (result.kind === 'ignored') return;
     this.feedback = { kind: result.kind, timing: result.kind === 'hit' ? result.timing : null, id: ++this.feedbackId };

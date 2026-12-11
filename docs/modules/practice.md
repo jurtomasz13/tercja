@@ -3,7 +3,7 @@
 ## Odpowiedzialność
 
 Ocenia grę ucznia na tle utworu i prowadzi utwór na ekranie: przesuwa czas, gra akompaniament i metronom, zapisuje
-sesję. Obejmuje też wolną grę z nagrywaniem i kalibrację opóźnienia.
+sesję. Obejmuje też wolną grę, nagrywanie i kalibrację opóźnienia.
 
 ## Czego ten moduł NIE robi
 
@@ -15,7 +15,8 @@ Nie rysuje (to `ui/components/PianoCanvas.svelte`), nie czyta Web MIDI (to `midi
 |---|---|---|
 | `PracticeEngine` | klasa, czysta logika | `advance(realDtSec)`, `press(pitch, at)`, `seek`, `setLoop`, `expectedNotes`, `summary` |
 | `Player` | klasa ze stanem Svelte | jeden utwór na ekranie: `play`, `pause`, `seek`, `setLoop`, `setSpeed`, `reconfigure`, `restart`, `dispose` |
-| `FreePlay` | klasa ze stanem Svelte | czas wolnej gry, `startRecording`, `stopRecording` (bajty MIDI) |
+| `FreePlay` | klasa ze stanem Svelte | czas wolnej gry zapisywany w historii |
+| `Recorder` | klasa ze stanem Svelte | jedno przejście nagrania: `start(setup, background)`, `stop()` zwraca nuty i pedał; odliczanie, metronom i druga ręka w tle |
 | `accuracy`, `rhythm`, `score`, `medalFor` | funkcje | reguły oceny (`score.ts`) |
 | `estimateLatency` | funkcja | wynik kalibracji |
 
@@ -42,10 +43,31 @@ Nie rysuje (to `ui/components/PianoCanvas.svelte`), nie czyta Web MIDI (to `midi
 - Opóźnienie z ustawień jest odejmowane od czasu klawiszy z pianina (nie z ekranu). W trybie "Graj w tempie" nuta
   czeka o tyle dłużej, zanim zostanie uznana za pominiętą (`inputLatencySec`).
 
+## Jak działa nagrywanie
+
+- Przed nagraniem: tempo (ćwierćnuty na minutę), metrum (2/4, 3/4, 4/4, 6/8), metronom z odliczaniem i ręka
+  (obie, prawa, lewa). Ostatni wybór zostaje w `settings.recording`.
+- Z metronomem albo przy dogrywaniu drugiej ręki najpierw jest jeden takt odliczania. Czas 0 to pierwsze mocne
+  uderzenie po odliczaniu, nuty zagrane w czasie odliczania mają czas ujemny (przedtakt). Bez metronomu i bez
+  drugiej ręki czas 0 to pierwszy klawisz, a takty są umowne.
+- Od czasu klawisza z pianina odejmowane jest opóźnienie z ustawień, tak samo jak w ocenie (`intendedTime` w
+  `latency.ts`).
+- Przejście "obie ręce" dzieli nuty na środkowym C. Przejście jednej ręki zastępuje tylko jej nuty, a druga ręka gra
+  w tle. Pedał z nowego przejścia zastępuje stary tylko wtedy, gdy był w nim wciśnięty (`addPass` w `song/recording.ts`).
+- Zapis: nuty wyrównane do siatki (ćwierćnuty, ósemki, szesnastki albo bez wyrównania; bez metronomu nigdy), każda
+  co najmniej jeden krok siatki (bez wyrównania 50 ms). Ten sam klawisz tej samej ręki kończy się tam, gdzie zaczyna
+  się następny; naciśnięcia bliższe niż najkrótsza nuta liczą się jako jedno i zostaje dłuższa nuta. Utwór zaczyna
+  się od taktu pierwszej nuty; nuta zagrana do trzydziestodwójki przed mocnym uderzeniem należy do taktu, który się
+  tam zaczyna, a przedtakt z szesnastki zostaje w takcie przed nim.
+- Plik MIDI: tempo i metrum w pierwszej ścieżce, potem ścieżka "Right Hand" na kanale 1 i "Left Hand" na kanale 2,
+  pedał na obu. W bibliotece obok pliku zostaje nagranie przed wyrównaniem (`origin.original`), a niedokończone
+  nagranie czeka w magazynie `drafts`, dopóki nie trafi do biblioteki albo nie zostanie wyrzucone.
+
 ## Zależności
 
 - Używa: `song`, `midi/keyInput`, `audio`, `progress/sessions`, `settings`.
-- Używany przez: `ui/screens/PlayerScreen.svelte`, `FreePlayScreen.svelte`, `LatencyCalibration.svelte`.
+- Używany przez: `ui/screens/PlayerScreen.svelte`, `FreePlayScreen.svelte`, `RecordingPanel.svelte`,
+  `LatencyCalibration.svelte`.
 
 ## Gdzie co dodawać w tym module
 

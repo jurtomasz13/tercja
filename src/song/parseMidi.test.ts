@@ -31,6 +31,29 @@ describe('parseMidi', () => {
     ]);
   });
 
+  it('takes the hand from the track name, also for a file with one hand only', () => {
+    const midi = waltz();
+    const left = midi.addTrack();
+    left.name = 'Left Hand';
+    left.addNote({ midi: 43, ticks: 0, durationTicks: 480 });
+    left.addNote({ midi: 64, ticks: 480, durationTicks: 480 });
+
+    expect(parseMidi(midi.toArray(), 'Lewa').notes.map((note) => note.hand)).toEqual(['left', 'left']);
+
+    const both = waltz();
+    const prawa = both.addTrack();
+    prawa.name = 'Prawa ręka';
+    prawa.addNote({ midi: 55, ticks: 0, durationTicks: 480 });
+    const lewa = both.addTrack();
+    lewa.name = 'Lewa ręka';
+    lewa.addNote({ midi: 67, ticks: 0, durationTicks: 480 });
+
+    expect(parseMidi(both.toArray(), 'Skrzyżowane').notes.map((note) => [note.pitch, note.hand])).toEqual([
+      [55, 'right'],
+      [67, 'left'],
+    ]);
+  });
+
   it('splits a single track at middle C and skips drum notes', () => {
     const midi = waltz();
     const piano = midi.addTrack();

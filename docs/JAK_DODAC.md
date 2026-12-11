@@ -37,7 +37,9 @@ Przed każdym przepisem sprawdź `MAPA_KODU.md`, czy to już nie istnieje.
 
 1. `src/library/db.ts`: typ w `TercjaDb`, `DB_VERSION` o 1 wyżej, w `upgrade` tworzenie warunkowe według
    `oldVersion` (stare magazyny już istnieją u użytkowników).
-2. Dopisz nazwę do `STORE_NAMES`, żeby kopia zapasowa ją obejmowała, i obsłuż ją w `src/library/backup.ts`.
+2. Dane, które mają przejść na inne urządzenie: dopisz nazwę do `STORE_NAMES` i obsłuż ją w
+   `src/library/backup.ts`. Dane tylko tego urządzenia (jak `drafts`) zostają poza `STORE_NAMES`, więc wczytanie
+   kopii ich nie kasuje.
 3. `docs/ARCHITEKTURA.md` §7.
 
 ## Nowy ekran

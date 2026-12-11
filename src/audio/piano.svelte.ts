@@ -44,8 +44,10 @@ export function setVolume(volume: number): void {
   if (piano) piano.output.volume = Math.round(volume * 127);
 }
 
-export function playNote(pitch: number, velocity: number, durationSec: number): void {
-  piano?.start({ note: pitch, velocity: Math.round(velocity * 127), duration: durationSec });
+/** Plays a note `delaySec` from now. */
+export function playNote(pitch: number, velocity: number, durationSec: number, delaySec = 0): void {
+  if (!context || !piano) return;
+  piano.start({ note: pitch, velocity: Math.round(velocity * 127), duration: durationSec, time: context.currentTime + delaySec });
 }
 
 export function stopAllNotes(): void {

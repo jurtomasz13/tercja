@@ -8,6 +8,11 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 ## Zrobione ostatnio
 
+- Nagrywanie własnych utworów (pierwszy krok z badania `Nagrywanie i komponowanie utworów.md`): przed nagraniem
+  tempo, metrum, metronom z odliczaniem i ręka; dogrywanie i nagrywanie od nowa jednej ręki z drugą w tle;
+  wyrównanie do siatki; przycięcie do taktu pierwszej nuty; opóźnienie pianina odliczane; plik MIDI z tempem,
+  metrum i ścieżką na rękę; niedokończone nagranie przetrwa zamknięcie karty. Przy każdym utworze w bibliotece
+  przycisk "Plik MIDI". Odczyt rąk z nazw ścieżek ("Right Hand", "LH", "Lewa ręka").
 - Ocena rytmu w trybie "Graj w tempie": okno trafienia jako część uderzenia, punkty częściowe (1 / 0,7 / 0,35),
   osobny wynik za nuty i za rytm. Tryb czekania liczy zawahania. Medal tylko z gry w tempie, przyspieszanie pętli po
   trzech dobrych przejściach z rzędu.
@@ -55,13 +60,17 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 ## Następne kroki
 
-1. Kalibracja opóźnienia na FP-30X przez USB i przez Bluetooth (Ustawienia, Pianino), potem gra w tempie: czy progi
+1. Nagrywanie, drugi krok (decyzja właściciela z 2026-12-11): ekran "Popraw nagranie" w widoku spadających nut
+   (zaznaczenie fragmentu, prawa / lewa ręka, usuń, cofnij), linia podziału rąk, lepsza podpowiedź rąk przy
+   nagraniu obu naraz, kompozytor i tonacja, zmiana siatki zapisanego nagrania (oryginał jest w
+   `origin.original`), odsłuch przed zapisem.
+2. Kalibracja opóźnienia na FP-30X przez USB i przez Bluetooth (Ustawienia, Pianino), potem gra w tempie: czy progi
    oceny rytmu (31 / 62 / 125 ms przy 120 uderzeniach na minutę) są do przyjęcia.
-2. Próba z Rolandem FP-30X na komputerze (kabel USB-B do gniazda "USB Computer"): połączenie, opóźnienie, czy klawisze
+3. Próba z Rolandem FP-30X na komputerze (kabel USB-B do gniazda "USB Computer"): połączenie, opóźnienie, czy klawisze
    i pedał przychodzą poprawnie.
-3. Próba Bluetooth z FP-30X na telefonie i komputerze: czy pianino jest na liście, czy połączenie trzyma, opóźnienie
+4. Próba Bluetooth z FP-30X na telefonie i komputerze: czy pianino jest na liście, czy połączenie trzyma, opóźnienie
    w porównaniu z kablem. Nie sprawdzono, czy Chrome na Windows łączy się z FP-30X bez parowania w systemie.
-4. Próba na telefonie z Androidem: kabel USB-B na USB-C albo hub USB-C z ładowaniem (Power Delivery), żeby telefon
+5. Próba na telefonie z Androidem: kabel USB-B na USB-C albo hub USB-C z ładowaniem (Power Delivery), żeby telefon
    ładował się w czasie gry.
 
 ## Blokery i pytania do właściciela
@@ -78,6 +87,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 | Data | Co uruchomiono | Wynik |
 |---|---|---|
+| 2026-12-11 | `npx vitest run`, `npm run check`, `npm run build` po nagrywaniu | 73 testy przechodzą, 0 błędów |
+| 2026-12-11 | Edge (Playwright), komputer i telefon 390x844: nagranie obu rąk na klawiaturze ekranowej z odliczaniem, nagranie lewej ręki od nowa, odświeżenie strony (nagranie wraca), zapis, pobranie pliku MIDI, otwarcie w odtwarzaczu | plik: 80 BPM, 4/4, ścieżki "Right Hand" kanał 1 i "Left Hand" kanał 2; bez błędów w konsoli, bez przewijania w bok |
 | 2026-12-11 | `npx vitest run`, `npm run check`, `npm run build` po dodaniu Wikimedia Commons i utworów z Mutopii | 60 testów przechodzi, 0 błędów |
 | 2026-12-11 | Edge (Playwright), telefon 390x844, zbudowana aplikacja: biblioteka, wyszukanie "Bach minuet" w Commons, pobranie | 16 utworów wbudowanych, 4 wyniki z Commons, utwór dodany do biblioteki, bez błędów w konsoli |
 | 2026-12-11 | `npx vitest run`, `npm run check` po ocenie rytmu i nowych statystykach | 54 testy przechodzą, 0 błędów |

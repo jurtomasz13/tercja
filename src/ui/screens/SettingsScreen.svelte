@@ -9,6 +9,7 @@
   import { addSource, listSources, removeSource, type SourceRecord } from '../../library/sources';
   import { NAMING_LABELS, type NoteNaming } from '../../midi/noteNames';
   import { settings, updateSettings } from '../../settings/settings.svelte';
+  import { downloadFile } from '../download';
   import { attempt } from '../errors.svelte';
   import { formatDays, formatPercent } from '../format';
   import Choice from '../components/Choice.svelte';
@@ -58,14 +59,7 @@
   }
 
   async function downloadBackup(): Promise<void> {
-    await attempt(async () => {
-      const url = URL.createObjectURL(await exportBackup());
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `tercja-kopia-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    });
+    await attempt(async () => downloadFile(await exportBackup(), `tercja-kopia-${new Date().toISOString().slice(0, 10)}.json`));
   }
 
   async function restoreBackup(files: FileList | null): Promise<void> {

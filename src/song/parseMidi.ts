@@ -7,18 +7,33 @@ const DRUM_CHANNEL = 9;
 /** Middle C. In files without a separate track per hand, lower notes go to the left hand. */
 const HAND_SPLIT_PITCH = 60;
 const DEFAULT_BPM = 120;
+const RIGHT_HAND_NAME = /\b(right|rh|prawa)\b/i;
+const LEFT_HAND_NAME = /\b(left|lh|lewa)\b/i;
+
+export function handByPitch(pitch: number): Hand {
+  return pitch < HAND_SPLIT_PITCH ? 'left' : 'right';
+}
+
+function namedHand(track: Track): Hand | null {
+  if (RIGHT_HAND_NAME.test(track.name)) return 'right';
+  if (LEFT_HAND_NAME.test(track.name)) return 'left';
+  return null;
+}
 
 /**
- * Hand rule: a file with exactly two piano tracks has one track per hand (the higher one is the right hand);
+ * Hand rule: when every piano track is named after a hand ("Right Hand", "LH", "Lewa ręka"), the names decide;
+ * otherwise a file with exactly two piano tracks has one track per hand (the higher one is the right hand);
  * otherwise every note is assigned by pitch around middle C.
  */
 function handAssigner(tracks: Track[]): (track: Track, pitch: number) => Hand {
+  const named = tracks.map(namedHand);
+  if (named.every((hand) => hand !== null)) return (track) => named[tracks.indexOf(track)]!;
   if (tracks.length === 2) {
     const average = (track: Track) => track.notes.reduce((sum, note) => sum + note.midi, 0) / track.notes.length;
     const right = average(tracks[0]!) >= average(tracks[1]!) ? tracks[0] : tracks[1];
     return (track) => (track === right ? 'right' : 'left');
   }
-  return (_track, pitch) => (pitch < HAND_SPLIT_PITCH ? 'left' : 'right');
+  return (_track, pitch) => handByPitch(pitch);
 }
 
 function readMidi(bytes: ArrayBuffer | Uint8Array): Midi {

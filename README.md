@@ -20,7 +20,9 @@ w Firefoksie na Androidzie, bo te przeglądarki nie czytają urządzeń MIDI.
 - Po utworze: wynik za nuty, za rytm i łączny, medal (80/90/96/100%, tylko w trybie "Graj w tempie") oraz pasek taktów
   z kłopotami z ostatnich podejść i przyciskiem "Ćwicz w pętli".
 - Biblioteka: utwory wbudowane, własne pliki `.mid`, wyszukiwarka w Wikimedia Commons i w źródłach, ulubione,
-  sortowanie.
+  sortowanie, pobranie każdego utworu jako pliku MIDI.
+- Nagrywanie własnych utworów w wolnej grze: tempo, metrum, metronom z odliczaniem, prawa i lewa ręka osobno albo
+  razem, wyrównanie do siatki. Nagranie trafia do biblioteki jak każdy inny utwór.
 - Postępy: cel w dniach ćwiczenia na tydzień, seria tygodni, minuty dziennie, przy każdym utworze wynik najlepszy,
   zwykły i pierwszy w dniu oraz wykres wyniku i tempa, historia grania.
 - Kalibracja opóźnienia, nazwy nut po polsku (C D E F G A H), angielsku albo Do Re Mi, kopia zapasowa do pliku.

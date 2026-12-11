@@ -50,6 +50,12 @@ Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
 | cel ćwiczenia | liczba dni w tygodniu (domyślnie 4), seria liczona w tygodniach, minuty tylko jako informacja | badania nie wskazują dziennej liczby minut, zerwana seria dzienna zniechęca; wybór właściciela | 2026-12-11 |
 | utwory z internetu | wyszukiwarka zawsze przegląda Wikimedia Commons; utwory z Mutopia Project są wbudowane (pobierane przy `npm run songs`), tylko z licencją Public Domain | wybór właściciela: "niech będą oba źródła"; Mutopia nie pozwala na zapytania ze stron | 2026-12-11 |
 | wysyłanie zmian | sprawdzone zmiany idą od razu do `main` na GitHubie, bez pytania; operacje nieodwracalne (nadpisanie historii) dalej za zgodą | zgoda właściciela | 2026-12-11 |
+| nagrywanie: metronom | domyślnie włączony z odliczaniem jednego taktu; bez metronomu nagrywanie rusza z pierwszym klawiszem, takty są umowne, bez wyrównania | rekomendacja badania (zgadywanie tempa po nagraniu jest zawodne), wybór właściciela | 2026-12-11 |
+| nagrywanie: ręce | domyślnie obie naraz z podziałem na środkowym C, potem "Dograj"/"Nagraj od nowa" dla każdej ręki z drugą ręką w tle | wybór właściciela | 2026-12-11 |
+| nagrywanie: wyrównanie | domyślnie do ósemek, z wyborem brak / 1/4 / 1/8 / 1/16 przed zapisem | wybór właściciela | 2026-12-11 |
+| nagrywanie: oryginał | w bibliotece obok pliku MIDI zostaje nagranie przed wyrównaniem (`origin.original`) | żeby później dało się zmienić siatkę; wybór właściciela | 2026-12-11 |
+| nagrywanie: edytor | ekran "Popraw nagranie" w drugim kroku, najpierw tylko dla własnych nagrań | wybór właściciela | 2026-12-11 |
+| nagrywanie: plik MIDI | ścieżki "Right Hand" (kanał 1) i "Left Hand" (kanał 2); Tercja czyta ręce także z polskich nazw | plik trafia do innych programów; wybór właściciela | 2026-12-11 |
 | przykładowy serwer źródła | `source-server/` ma własną funkcję normalizacji tekstu do wyszukiwania zamiast importu z `src/` | serwer ma dać się skopiować i uruchomić bez reszty repozytorium; import typów znika przy uruchomieniu | 2026-12-06 |
 
 ## Polecenia

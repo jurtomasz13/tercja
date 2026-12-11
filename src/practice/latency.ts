@@ -1,3 +1,5 @@
+import type { KeyEvent } from '../midi/keyInput';
+import { settings } from '../settings/settings.svelte';
 import { median } from '../shared/median';
 
 /** A key counts as an answer to a click only this close to it (milliseconds). */
@@ -19,4 +21,9 @@ export function estimateLatency(clickTimes: readonly number[], pressTimes: reado
   }
   if (delays.length < MIN_MATCHES) return null;
   return Math.max(0, Math.round(median(delays)));
+}
+
+/** When the player meant the key: the calibrated latency is taken off keys from the piano, screen keys have none. */
+export function intendedTime(event: KeyEvent): number {
+  return event.time - (event.source === 'piano' ? settings.latencyMs : 0);
 }

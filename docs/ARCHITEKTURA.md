@@ -87,6 +87,7 @@ Baza IndexedDB `tercja`, schemat i wersja w `src/library/db.ts`:
 | `sessions` | `id` (autonumer), indeks `songId` | wynik każdego podejścia | `progress/sessions.ts` |
 | `sources` | `url` | dodane źródła piosenek | `library/sources.ts` |
 | `settings` | `"settings"` | jeden rekord ustawień | `settings/settings.svelte.ts` |
+| `drafts` | `"recording"` | nagranie jeszcze niezapisane w bibliotece (od wersji 2 bazy); kopia zapasowa go nie zawiera | `library/drafts.ts` |
 
 Wartości pochodne (wynik za nuty, za rytm i łączny, medal, liczba podejść, ostatnie granie, seria tygodni) liczy się
 z sesji, nie zapisuje.

@@ -42,7 +42,9 @@ Jedno pojęcie = jeden identyfikator w całym projekcie (bez synonimów).
 | źródło piosenek | `SongSource` | serwer zgodny z Song Source API | |
 | katalog utworów | `SongCatalog` | wszystko, co przeszukuje wyszukiwarka: Wikimedia Commons i dodane źródła | |
 | utwór wbudowany | `builtin` | utwór dostarczony z aplikacją | |
-| nagranie | `recording` | własna gra zapisana w wolnej grze | |
+| nagranie | `recording`, `Recording` | własna gra zapisana w wolnej grze: tempo, metrum, nuty obu rąk przed wyrównaniem | |
+| przejście nagrania | `Pass`, `PassHands` | jedno nagrywanie obu rąk albo jednej ręki; kolejne przejście zastępuje nuty swojej ręki | |
+| wyrównanie do siatki | `Grid`, `alignedNotes` | przesunięcie nut na najbliższą ćwierćnutę, ósemkę albo szesnastkę | w interfejsie "Wyrównanie do siatki" |
 | kopia zapasowa | `Backup` | plik JSON z całymi danymi aplikacji | |
 | nazwy nut | `NoteNaming` | `polish` (C D E F G A H), `english` (B), `solfege` (Do Re Mi) | |
 | motyw | `Theme` | zestaw kolorów i krojów pisma: `studio`, `night` (Noc), `concert` (Koncert), `paper` (Papier), `contrast` (Kontrast) | |

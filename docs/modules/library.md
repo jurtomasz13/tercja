@@ -20,8 +20,9 @@ Nie ocenia gry i nie liczy statystyk (to `practice` i `progress`), nie pokazuje 
 | `listCatalogs`, `SongCatalog` | funkcja, typ | wszystko, co przeszukuje wyszukiwarka: Wikimedia Commons, potem dodane źródła; każdy katalog ma `search` i `download` |
 | `searchCommons`, `downloadCommonsMidi` | funkcje | Wikimedia Commons: wyszukiwanie z `filemime:audio/midi`, numer strony pliku jako identyfikator utworu |
 | `fetchSourceInfo`, `searchSource`, `downloadSongMidi` | funkcje | klient API; każda odpowiedź jest sprawdzana według kontraktu |
-| `exportBackup`, `importBackup` | funkcje | kopia: JSON z wszystkimi magazynami, MIDI w base64; wczytanie zastępuje dane |
-| `db`, `STORE_NAMES` | funkcja, stała | jedyne wejście do IndexedDB |
+| `loadDraft`, `saveDraft`, `clearDraft` | funkcje | niedokończone nagranie (jedno), magazyn `drafts` |
+| `exportBackup`, `importBackup` | funkcje | kopia: JSON z magazynami z `STORE_NAMES`, MIDI w base64; wczytanie zastępuje te dane, niedokończone nagranie zostaje |
+| `db`, `STORE_NAMES` | funkcja, stała | jedyne wejście do IndexedDB; gdy inna karta trzyma starszą wersję bazy, `db()` kończy się błędem z prośbą o zamknięcie kart |
 
 ## Zależności
 
@@ -31,7 +32,7 @@ Nie ocenia gry i nie liczy statystyk (to `practice` i `progress`), nie pokazuje 
 
 ## Dane
 
-Magazyny `songs`, `sources`, `settings` i połączenie z bazą; magazyn `sessions` należy do `progress`. Schemat:
+Magazyny `songs`, `sources`, `settings`, `drafts` i połączenie z bazą; magazyn `sessions` należy do `progress`. Schemat:
 `docs/ARCHITEKTURA.md` §7.
 
 ## Gdzie co dodawać w tym module
