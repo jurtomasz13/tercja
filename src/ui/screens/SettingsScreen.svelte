@@ -167,7 +167,8 @@
     <section class="panel">
       <h3>Źródła utworów</h3>
       <p class="muted">
-        Źródło to serwer, z którego wyszukiwarka pobiera pliki MIDI. Każdy może zrobić własne według
+        Źródło to serwer, z którego wyszukiwarka pobiera pliki MIDI. Wikimedia Commons przeszukuje zawsze, tutaj
+        dodasz kolejne źródła. Każdy może zrobić własne według
         <a href="./api/song-source-api.md" target="_blank" rel="noopener">opisu API</a>.
       </p>
       {#if sources.length > 0}

@@ -1,6 +1,8 @@
 // Generates the songs shipped with the app: public/songs/*.mid and public/songs/catalog.json.
-// Melodies are public domain; accompaniments are simple arrangements written for this app.
-// Notation: "C4:1" is a note and its length in quarter notes, "C3+E3:2" a chord, "r:1" a rest, "|" a bar line.
+// Two kinds of songs:
+// - written here in a short notation: melodies are public domain, accompaniments are simple arrangements for this app;
+//   "C4:1" is a note and its length in quarter notes, "C3+E3:2" a chord, "r:1" a rest, "|" a bar line;
+// - piano pieces from the Mutopia Project, downloaded here because its server does not allow calls from web pages.
 import { writeFileSync } from 'node:fs';
 import tonejsMidi from '@tonejs/midi';
 
@@ -19,7 +21,19 @@ interface SongDefinition {
   left: string;
 }
 
+interface MutopiaPiece {
+  id: string;
+  /** Folder under https://www.mutopiaproject.org/ftp/; the .mid and .rdf files inside are named after its last part. */
+  path: string;
+  title: string;
+  composer: string;
+  tags: string[];
+}
+
 const PPQ = 480;
+const MUTOPIA_FTP = 'https://www.mutopiaproject.org/ftp';
+/** Only public domain pieces ship with the app, so no attribution has to travel with them. */
+const MUTOPIA_PUBLIC_DOMAIN = 'Public Domain';
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 function pitchOf(name: string): number {
@@ -183,7 +197,98 @@ const songs: SongDefinition[] = [
   },
 ];
 
-const catalog = songs.map((song) => {
+const mutopiaPieces: MutopiaPiece[] = [
+  {
+    id: 'menuet-g-dur-bwv-anh-114',
+    title: 'Menuet G-dur BWV Anh. 114',
+    composer: 'Christian Petzold',
+    tags: ['klasyka', 'barok'],
+    path: 'BachJS/BWVAnh114/anna-magdalena-04',
+  },
+  {
+    id: 'menuet-g-moll-bwv-anh-115',
+    title: 'Menuet g-moll BWV Anh. 115',
+    composer: 'Christian Petzold',
+    tags: ['klasyka', 'barok'],
+    path: 'BachJS/BWVAnh115/anna-magdalena-05',
+  },
+  {
+    id: 'menuet-g-dur-bwv-anh-116',
+    title: 'Menuet G-dur BWV Anh. 116',
+    composer: 'autor nieznany',
+    tags: ['klasyka', 'barok'],
+    path: 'BachJS/BWVAnh116/anna-magdalena-07',
+  },
+  {
+    id: 'burgmuller-szczerosc',
+    title: 'Szczerość op. 100 nr 1',
+    composer: 'Friedrich Burgmüller',
+    tags: ['klasyka', 'etiudy'],
+    path: 'BurgmullerJFF/O100/25EF-01',
+  },
+  {
+    id: 'burgmuller-arabeska',
+    title: 'Arabeska op. 100 nr 2',
+    composer: 'Friedrich Burgmüller',
+    tags: ['klasyka', 'etiudy'],
+    path: 'BurgmullerJFF/O100/25EF-02',
+  },
+  {
+    id: 'burgmuller-pastoralka',
+    title: 'Pastorałka op. 100 nr 3',
+    composer: 'Friedrich Burgmüller',
+    tags: ['klasyka', 'etiudy'],
+    path: 'BurgmullerJFF/O100/25EF-03',
+  },
+  {
+    id: 'czajkowski-poranna-modlitwa',
+    title: 'Poranna modlitwa op. 39 nr 1',
+    composer: 'Piotr Czajkowski',
+    tags: ['klasyka', 'romantyzm'],
+    path: 'TchaikovskyPI/O39/01MorningPrayer',
+  },
+  {
+    id: 'czajkowski-stara-piosenka-francuska',
+    title: 'Stara piosenka francuska op. 39 nr 16',
+    composer: 'Piotr Czajkowski',
+    tags: ['klasyka', 'romantyzm'],
+    path: 'TchaikovskyPI/O39/16OldFrenchSong',
+  },
+  {
+    id: 'czerny-cwiczenie-op-821-nr-1',
+    title: 'Ćwiczenie op. 821 nr 1',
+    composer: 'Carl Czerny',
+    tags: ['etiudy'],
+    path: 'CzernyC/Op_821/Czerny_Op_821_No_001',
+  },
+];
+
+async function download(url: string): Promise<Response> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return response;
+}
+
+function catalogEntry(
+  song: { id: string; title: string; composer: string; tags: string[] },
+  difficulty: number | null,
+  midi: Uint8Array,
+) {
+  const file = `${song.id}.mid`;
+  writeFileSync(new URL(`../public/songs/${file}`, import.meta.url), midi);
+  return {
+    id: song.id,
+    title: song.title,
+    composer: song.composer,
+    difficulty,
+    durationSec: Math.round(new Midi(midi).duration * 10) / 10,
+    tags: song.tags,
+    license: 'public-domain',
+    file,
+  };
+}
+
+const written = songs.map((song) => {
   const midi = new Midi();
   midi.header.name = song.title;
   midi.header.setTempo(song.bpm);
@@ -192,19 +297,21 @@ const catalog = songs.map((song) => {
   const rightTicks = addPart(midi, 'Prawa ręka', song.right);
   const leftTicks = addPart(midi, 'Lewa ręka', song.left);
   if (rightTicks !== leftTicks) throw new Error(`${song.id}: hands differ in length (${rightTicks} vs ${leftTicks} ticks)`);
-  const file = `${song.id}.mid`;
-  writeFileSync(new URL(`../public/songs/${file}`, import.meta.url), midi.toArray());
-  return {
-    id: song.id,
-    title: song.title,
-    composer: song.composer,
-    difficulty: song.difficulty,
-    durationSec: Math.round(midi.duration * 10) / 10,
-    tags: song.tags,
-    license: 'public-domain',
-    file,
-  };
+  return catalogEntry(song, song.difficulty, midi.toArray());
 });
+
+// Mutopia gives no difficulty level, so these songs have none.
+const downloaded = await Promise.all(
+  mutopiaPieces.map(async (piece) => {
+    const base = `${MUTOPIA_FTP}/${piece.path}/${piece.path.split('/').at(-1)}`;
+    const rdf = await (await download(`${base}.rdf`)).text();
+    const licence = /<mp:licence>([^<]*)</.exec(rdf)?.[1];
+    if (licence !== MUTOPIA_PUBLIC_DOMAIN) throw new Error(`${piece.id}: licence is "${licence}", not public domain`);
+    return catalogEntry(piece, null, new Uint8Array(await (await download(`${base}.mid`)).arrayBuffer()));
+  }),
+);
+
+const catalog = [...written, ...downloaded];
 
 writeFileSync(new URL('../public/songs/catalog.json', import.meta.url), `${JSON.stringify({ songs: catalog }, null, 2)}\n`);
 console.log(`Wrote ${catalog.length} songs to public/songs`);

@@ -19,7 +19,8 @@ w Firefoksie na Androidzie, bo te przeglądarki nie czytają urządzeń MIDI.
 - Dźwięk utworu, akompaniamentu i własnej partii do włączenia osobno.
 - Po utworze: wynik za nuty, za rytm i łączny, medal (80/90/96/100%, tylko w trybie "Graj w tempie") oraz pasek taktów
   z kłopotami z ostatnich podejść i przyciskiem "Ćwicz w pętli".
-- Biblioteka: utwory wbudowane, własne pliki `.mid`, wyszukiwarka w źródłach, ulubione, sortowanie.
+- Biblioteka: utwory wbudowane, własne pliki `.mid`, wyszukiwarka w Wikimedia Commons i w źródłach, ulubione,
+  sortowanie.
 - Postępy: cel w dniach ćwiczenia na tydzień, seria tygodni, minuty dziennie, przy każdym utworze wynik najlepszy,
   zwykły i pierwszy w dniu oraz wykres wyniku i tempa, historia grania.
 - Kalibracja opóźnienia, nazwy nut po polsku (C D E F G A H), angielsku albo Do Re Mi, kopia zapasowa do pliku.
@@ -51,7 +52,8 @@ Pianino łączy się z telefonem przez Bluetooth albo kablem USB-B na USB-C (alb
 
 ## Źródła utworów i API
 
-Wyszukiwarka korzysta ze źródeł: serwerów zgodnych z Song Source API. Każdy może zrobić własne źródło.
+Wyszukiwarka zawsze przegląda pliki MIDI w Wikimedia Commons. Do tego dochodzą źródła dodane w ustawieniach:
+serwery zgodne z Song Source API. Każdy może zrobić własne źródło.
 
 - Przewodnik dla integratorów: [public/api/song-source-api.md](public/api/song-source-api.md)
 - Kontrakt OpenAPI 3.1: [public/api/openapi.yaml](public/api/openapi.yaml)
@@ -75,4 +77,6 @@ Dokumentacja projektu: `docs/ARCHITEKTURA.md`, `docs/MAPA_KODU.md`, `docs/JAK_DO
 Kod aplikacji: licencja MIT, treść w pliku `LICENSE`.
 
 Dźwięk fortepianu: próbki Splendid Grand Piano (domena publiczna), pobierane przez bibliotekę smplr. Utwory
-wbudowane: melodie z domeny publicznej w prostych aranżacjach przygotowanych dla tej aplikacji.
+wbudowane: melodie z domeny publicznej w prostych aranżacjach przygotowanych dla tej aplikacji oraz utwory na
+fortepian z [Mutopia Project](https://www.mutopiaproject.org/) z licencją Public Domain. Utwory pobrane z Wikimedia
+Commons mają licencję podaną przy pliku w Commons, aplikacja pokazuje ją przy wyniku wyszukiwania.

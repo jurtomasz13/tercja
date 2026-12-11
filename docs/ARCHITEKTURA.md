@@ -14,6 +14,8 @@ w Chrome i Edge na komputerze oraz w Chrome na Androidzie. Decyzja: `docs/adr/AD
 | pianino (Bluetooth MIDI) | wejście | Web Bluetooth (`navigator.bluetooth.requestDevice`), pakiety czyta `web-ble-midi` | pianino wybiera użytkownik z listy przeglądarki po każdym uruchomieniu |
 | próbki fortepianu | pobieranie | smplr, `smpldsnds.github.io`, kopia w Cache API | domena publiczna |
 | źródła piosenek | pobieranie | HTTP według `public/api/openapi.yaml` | adresy dodaje użytkownik |
+| Wikimedia Commons | pobieranie | MediaWiki API (`commons.wikimedia.org/w/api.php`, `origin=*`), pliki z `upload.wikimedia.org` | wbudowane w wyszukiwarkę, bez klucza |
+| Mutopia Project | pobieranie przy `npm run songs` | pliki `.mid` i `.rdf` z `mutopiaproject.org/ftp/` | serwer nie pozwala na zapytania ze stron, dlatego pliki są w `public/songs/` |
 | IndexedDB przeglądarki | zapis i odczyt | biblioteka `idb` | jedyne miejsce danych |
 
 ## 3. Kształt systemu
@@ -25,7 +27,8 @@ w Chrome i Edge na komputerze oraz w Chrome na Androidzie. Decyzja: `docs/adr/AD
                                                                        |                 |
                                                       audio/piano <----+                 v
                                                                              progress/sessions (IndexedDB)
- źródła piosenek (HTTP) --> library/sourceClient --> library/songs (IndexedDB) --> song/parseMidi --> Song
+ źródła piosenek (HTTP) --> library/sourceClient --+
+ Wikimedia Commons (HTTP) --> library/commonsClient -+--> library/sources (katalogi) --> library/songs (IndexedDB) --> song/parseMidi --> Song
 ```
 
 Dwie osobne aplikacje w repozytorium:
@@ -70,8 +73,9 @@ Granie utworu:
    utworu albo zmiana ustawień ćwiczenia. Przewinięcie, także przyciskiem "Od początku", zostaje w tym samym podejściu. Wolna gra zapisuje
    się tak samo.
 
-Pobranie piosenki ze źródła: `sourceClient` pyta wszystkie źródła, sprawdza odpowiedzi, plik MIDI trafia do
-`library/songs.ts` razem z adresem źródła.
+Pobranie piosenki ze źródła: `listCatalogs` w `library/sources.ts` daje listę katalogów (Wikimedia Commons przez
+`commonsClient` i dodane źródła przez `sourceClient`). Wyszukiwarka pyta wszystkie naraz, klienci sprawdzają
+odpowiedzi, plik MIDI trafia do `library/songs.ts` razem z adresem katalogu i numerem utworu w nim.
 
 ## 7. Dane
 
@@ -94,7 +98,7 @@ z sesji, nie zapisuje.
 | obsługa błędów | wyjątek z polskim komunikatem dla użytkownika, ekran pokazuje go w pasku błędu | `src/ui/errors.svelte.ts` |
 | konfiguracja | ustawienia użytkownika w IndexedDB, brak konfiguracji serwerowej | `src/settings/settings.svelte.ts` |
 | czas | pozycja w utworze w sekundach; czas rzeczywisty z `performance.now()`, daty sesji jako znacznik ms, dni w strefie urządzenia | `src/practice`, `src/progress/stats.ts` |
-| bezpieczeństwo | brak sekretów; odpowiedzi źródeł sprawdzane przed użyciem; pliki MIDI tylko parsowane | `src/library/sourceClient.ts` |
+| bezpieczeństwo | brak sekretów; odpowiedzi źródeł i Wikimedia Commons sprawdzane przed użyciem; pliki MIDI tylko parsowane | `src/library/sourceClient.ts`, `src/library/commonsClient.ts` |
 | wydajność | rysowanie na jednym Canvas, wyszukiwanie nut binarne, bez przerysowania DOM co klatkę | `src/ui/components/PianoCanvas.svelte` |
 | testy | Vitest, testy obok pliku (`*.test.ts`), tylko czysta logika, klient źródeł, zapis sesji (z podstawioną funkcją zapisu do bazy) i serwer | `src/**`, `source-server` |
 | wygląd | kolory tylko ze zmiennych CSS; motyw to atrybut `data-theme` na `<html>`, ustawiany z `settings.theme`; bez zaokrągleń | `src/app.css`, `src/ui/theme.ts` |

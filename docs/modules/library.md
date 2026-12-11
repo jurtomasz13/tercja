@@ -2,7 +2,8 @@
 
 ## Odpowiedzialność
 
-Biblioteka utworów na urządzeniu, źródła utworów i rozmowa z nimi według Song Source API, kopia zapasowa całej bazy.
+Biblioteka utworów na urządzeniu, źródła utworów i rozmowa z nimi według Song Source API, wyszukiwanie plików MIDI
+w Wikimedia Commons, kopia zapasowa całej bazy.
 Jest właścicielem połączenia z IndexedDB (`db.ts`).
 
 ## Czego ten moduł NIE robi
@@ -16,13 +17,16 @@ Nie ocenia gry i nie liczy statystyk (to `practice` i `progress`), nie pokazuje 
 | `addSong`, `listSongs`, `getSong`, `loadSong`, `setFavorite`, `deleteSong`, `importMidiFile` | funkcje | biblioteka; `addSong` sprawdza plik, czytając go `parseMidi` |
 | `seedBuiltinSongs` | funkcja | dodaje utwory z `public/songs/catalog.json`, których jeszcze nie dodawano (usunięte nie wracają) |
 | `addSource`, `listSources`, `removeSource` | funkcje | źródła; `addSource` najpierw pyta źródło o `/source` |
+| `listCatalogs`, `SongCatalog` | funkcja, typ | wszystko, co przeszukuje wyszukiwarka: Wikimedia Commons, potem dodane źródła; każdy katalog ma `search` i `download` |
+| `searchCommons`, `downloadCommonsMidi` | funkcje | Wikimedia Commons: wyszukiwanie z `filemime:audio/midi`, numer strony pliku jako identyfikator utworu |
 | `fetchSourceInfo`, `searchSource`, `downloadSongMidi` | funkcje | klient API; każda odpowiedź jest sprawdzana według kontraktu |
 | `exportBackup`, `importBackup` | funkcje | kopia: JSON z wszystkimi magazynami, MIDI w base64; wczytanie zastępuje dane |
 | `db`, `STORE_NAMES` | funkcja, stała | jedyne wejście do IndexedDB |
 
 ## Zależności
 
-- Używa: `song/parseMidi`, `settings`, kontraktu `public/api/openapi.yaml` (przez wygenerowane typy).
+- Używa: `song/parseMidi`, `settings`, kontraktu `public/api/openapi.yaml` (przez wygenerowane typy), MediaWiki API
+  Wikimedia Commons.
 - Używany przez: ekrany biblioteki, ustawień i postępów, `practice`, `progress`.
 
 ## Dane
@@ -36,6 +40,7 @@ Magazyny `songs`, `sources`, `settings` i połączenie z bazą; magazyn `session
 |---|---|---|
 | nowe pole utworu | `SongRecord` w `songs.ts`, `addSong`; stare rekordy go nie mają | `license` |
 | zmiana API źródeł | najpierw `public/api/openapi.yaml`, potem `npm run api:types`, `sourceClient.ts`, `source-server/server.ts`, przewodnik `public/api/song-source-api.md` | pole `tags` |
+| nowy katalog przeszukiwany zawsze | klient obok `commonsClient.ts` zwracający `SearchPage`, pozycja w `listCatalogs` | `COMMONS_CATALOG` |
 | nowy magazyn bazy | `TercjaDb`, `DB_VERSION` + 1, `upgrade`, `STORE_NAMES` | `sources` |
 
 ## Testy

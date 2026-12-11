@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -7,6 +8,7 @@ import { createSourceServer } from './server';
 
 // Contract test: the app's client talks to the example server over real HTTP.
 const folder = fileURLToPath(new URL('../public/songs', import.meta.url));
+const songCount = (JSON.parse(readFileSync(`${folder}/catalog.json`, 'utf8')) as { songs: unknown[] }).songs.length;
 let baseUrl = '';
 let close: () => void = () => {};
 
@@ -30,7 +32,7 @@ describe('example song source', () => {
 
     const response = await fetch(`${baseUrl}/songs?pageSize=2&page=2`);
     const page = await response.json();
-    expect(page).toMatchObject({ page: 2, pageSize: 2, total: 7 });
+    expect(page).toMatchObject({ page: 2, pageSize: 2, total: songCount });
     expect(page.items).toHaveLength(2);
     expect(page.items[0]).not.toHaveProperty('file');
   });

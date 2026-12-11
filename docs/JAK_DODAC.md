@@ -4,10 +4,14 @@ Przed każdym przepisem sprawdź `MAPA_KODU.md`, czy to już nie istnieje.
 
 ## Nowy utwór wbudowany
 
-1. Dopisz definicję do tablicy `songs` w `scripts/build-songs.ts` (zapis nut opisany na początku pliku). Tylko
-   utwory z domeny publicznej albo własne aranżacje.
-2. `npm run songs`. Skrypt sprawdza, czy obie ręce mają tę samą długość, i zapisuje `public/songs/<id>.mid` oraz
-   `catalog.json`.
+1. Utwór zapisany nutami: dopisz definicję do tablicy `songs` w `scripts/build-songs.ts` (zapis nut opisany na
+   początku pliku). Tylko utwory z domeny publicznej albo własne aranżacje.
+   Utwór z Mutopia Project: dopisz pozycję do `mutopiaPieces`, `path` to folder utworu pod
+   `https://www.mutopiaproject.org/ftp/` (nazwy folderów są w repozytorium `MutopiaProject/MutopiaProject`, katalog
+   `ftp/`). Tylko utwory z licencją Public Domain.
+2. `npm run songs` (potrzebny internet). Skrypt sprawdza, czy obie ręce utworu zapisanego nutami mają tę samą
+   długość, a przy utworze z Mutopii, czy licencja w pliku `.rdf` to Public Domain. Zapisuje
+   `public/songs/<id>.mid` oraz `catalog.json`.
 3. Utwór pojawi się u użytkowników przy następnym uruchomieniu (`seedBuiltinSongs` dodaje nowe pozycje katalogu).
 
 ## Zmiana API źródeł

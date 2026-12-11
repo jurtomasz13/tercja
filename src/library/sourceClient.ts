@@ -12,11 +12,12 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 /** Limit from the Song Source API contract (`public/api/openapi.yaml`); `addSong` applies it to every new song. */
 export const MAX_MIDI_BYTES = 2 * 1024 * 1024;
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
-class FormatError extends Error {}
+/** A response that does not match the expected format; `requestJson` turns it into a message about the source. */
+export class FormatError extends Error {}
 
-function isRecord(value: unknown): value is Json {
+export function isRecord(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -118,12 +119,12 @@ function errorBodyMessage(body: string): string | null {
     : null;
 }
 
-async function request(baseUrl: string, path: string, accept: string): Promise<Response> {
+export async function request(baseUrl: string, path: string, accept: string): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`${baseUrl}${path}`, { headers: { Accept: accept }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (error) {
-    throw new AppError(`Źródło ${baseUrl} nie odpowiada. Sprawdź adres i połączenie z internetem.`, { cause: error });
+    throw new AppError(`Źródło ${baseUrl} nie odpowiada. Sprawdź połączenie z internetem.`, { cause: error });
   }
   if (!response.ok) {
     const detail = errorBodyMessage(await response.text()) ?? (response.statusText || 'brak opisu');
@@ -132,7 +133,7 @@ async function request(baseUrl: string, path: string, accept: string): Promise<R
   return response;
 }
 
-async function requestJson<T>(baseUrl: string, path: string, read: (json: unknown) => T): Promise<T> {
+export async function requestJson<T>(baseUrl: string, path: string, read: (json: unknown) => T): Promise<T> {
   const response = await request(baseUrl, path, 'application/json');
   try {
     return read(await response.json());

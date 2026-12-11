@@ -39,7 +39,7 @@ Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
 | Zasada / pytanie | Rozstrzygnięcie | Dlaczego | Data |
 |---|---|---|---|
 | technologia, dane, API | aplikacja webowa, dane na urządzeniu z kopią, otwarty protokół źródeł (ADR-001) | wybór właściciela | 2026-12-06 |
-| `rules/typescript-svelte.md`: jedna warstwa z cache do API | `src/library/sourceClient.ts` bez cache i deduplikacji | zapytania do źródeł padają tylko po kliknięciu "Szukaj" albo "Pobierz" | 2026-12-06 |
+| `rules/typescript-svelte.md`: jedna warstwa z cache do API | `src/library/sourceClient.ts` i `commonsClient.ts` bez cache i deduplikacji | zapytania do źródeł padają tylko po kliknięciu "Szukaj" albo "Pobierz" | 2026-12-06 |
 | publikacja | GitHub Pages z gałęzi `main` przez `.github/workflows/pages.yml` | zgoda właściciela, darmowe, repozytorium publiczne | 2026-12-11 |
 | pianino przez Bluetooth | przycisk w aplikacji (Web Bluetooth), nie aplikacja pomocnicza | prostsze dla użytkownika, wybór właściciela | 2026-12-11 |
 | wygląd kontrolek | styl panelu maszyny (HMI): `Toggle`, `Stepper`, `Choice`, każda opcja z widocznym opisem | prośba właściciela: zwykłe pola wyboru wyglądały źle i nie mówiły, co robią | 2026-12-11 |
@@ -48,6 +48,8 @@ Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
 | tryb "Czekam na Ciebie" a medal | nie liczy się do medalu; pokazuje wynik za nuty, złe klawisze i zawahania | rytm nie jest w nim sprawdzany; wybór właściciela | 2026-12-11 |
 | ustawienia ćwiczenia bez utworu | w Ustawienia, Ćwiczenie ten sam `PracticeSettings` bez odtwarzacza: tryb, ręce, dźwięk i widok dla każdego utworu; transpozycja i zamiana rąk tylko przy utworze | wybór właściciela, mimo że badane aplikacje trzymają te ustawienia tylko w odtwarzaczu | 2026-12-11 |
 | cel ćwiczenia | liczba dni w tygodniu (domyślnie 4), seria liczona w tygodniach, minuty tylko jako informacja | badania nie wskazują dziennej liczby minut, zerwana seria dzienna zniechęca; wybór właściciela | 2026-12-11 |
+| utwory z internetu | wyszukiwarka zawsze przegląda Wikimedia Commons; utwory z Mutopia Project są wbudowane (pobierane przy `npm run songs`), tylko z licencją Public Domain | wybór właściciela: "niech będą oba źródła"; Mutopia nie pozwala na zapytania ze stron | 2026-12-11 |
+| wysyłanie zmian | sprawdzone zmiany idą od razu do `main` na GitHubie, bez pytania; operacje nieodwracalne (nadpisanie historii) dalej za zgodą | zgoda właściciela | 2026-12-11 |
 | przykładowy serwer źródła | `source-server/` ma własną funkcję normalizacji tekstu do wyszukiwania zamiast importu z `src/` | serwer ma dać się skopiować i uruchomić bez reszty repozytorium; import typów znika przy uruchomieniu | 2026-12-06 |
 
 ## Polecenia

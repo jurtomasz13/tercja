@@ -88,6 +88,122 @@
       ],
       "license": "public-domain",
       "file": "preludium-c-dur.mid"
+    },
+    {
+      "id": "menuet-g-dur-bwv-anh-114",
+      "title": "Menuet G-dur BWV Anh. 114",
+      "composer": "Christian Petzold",
+      "difficulty": null,
+      "durationSec": 41.1,
+      "tags": [
+        "klasyka",
+        "barok"
+      ],
+      "license": "public-domain",
+      "file": "menuet-g-dur-bwv-anh-114.mid"
+    },
+    {
+      "id": "menuet-g-moll-bwv-anh-115",
+      "title": "Menuet g-moll BWV Anh. 115",
+      "composer": "Christian Petzold",
+      "difficulty": null,
+      "durationSec": 41.1,
+      "tags": [
+        "klasyka",
+        "barok"
+      ],
+      "license": "public-domain",
+      "file": "menuet-g-moll-bwv-anh-115.mid"
+    },
+    {
+      "id": "menuet-g-dur-bwv-anh-116",
+      "title": "Menuet G-dur BWV Anh. 116",
+      "composer": "autor nieznany",
+      "difficulty": null,
+      "durationSec": 57.6,
+      "tags": [
+        "klasyka",
+        "barok"
+      ],
+      "license": "public-domain",
+      "file": "menuet-g-dur-bwv-anh-116.mid"
+    },
+    {
+      "id": "burgmuller-szczerosc",
+      "title": "Szczerość op. 100 nr 1",
+      "composer": "Friedrich Burgmüller",
+      "difficulty": null,
+      "durationSec": 36.3,
+      "tags": [
+        "klasyka",
+        "etiudy"
+      ],
+      "license": "public-domain",
+      "file": "burgmuller-szczerosc.mid"
+    },
+    {
+      "id": "burgmuller-arabeska",
+      "title": "Arabeska op. 100 nr 2",
+      "composer": "Friedrich Burgmüller",
+      "difficulty": null,
+      "durationSec": 26.1,
+      "tags": [
+        "klasyka",
+        "etiudy"
+      ],
+      "license": "public-domain",
+      "file": "burgmuller-arabeska.mid"
+    },
+    {
+      "id": "burgmuller-pastoralka",
+      "title": "Pastorałka op. 100 nr 3",
+      "composer": "Friedrich Burgmüller",
+      "difficulty": null,
+      "durationSec": 51,
+      "tags": [
+        "klasyka",
+        "etiudy"
+      ],
+      "license": "public-domain",
+      "file": "burgmuller-pastoralka.mid"
+    },
+    {
+      "id": "czajkowski-poranna-modlitwa",
+      "title": "Poranna modlitwa op. 39 nr 1",
+      "composer": "Piotr Czajkowski",
+      "difficulty": null,
+      "durationSec": 69.7,
+      "tags": [
+        "klasyka",
+        "romantyzm"
+      ],
+      "license": "public-domain",
+      "file": "czajkowski-poranna-modlitwa.mid"
+    },
+    {
+      "id": "czajkowski-stara-piosenka-francuska",
+      "title": "Stara piosenka francuska op. 39 nr 16",
+      "composer": "Piotr Czajkowski",
+      "difficulty": null,
+      "durationSec": 55.3,
+      "tags": [
+        "klasyka",
+        "romantyzm"
+      ],
+      "license": "public-domain",
+      "file": "czajkowski-stara-piosenka-francuska.mid"
+    },
+    {
+      "id": "czerny-cwiczenie-op-821-nr-1",
+      "title": "Ćwiczenie op. 821 nr 1",
+      "composer": "Carl Czerny",
+      "difficulty": null,
+      "durationSec": 16.6,
+      "tags": [
+        "etiudy"
+      ],
+      "license": "public-domain",
+      "file": "czerny-cwiczenie-op-821-nr-1.mid"
     }
   ]
 }

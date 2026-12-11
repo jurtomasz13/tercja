@@ -40,6 +40,7 @@ Jedno pojęcie = jeden identyfikator w całym projekcie (bez synonimów).
 | wynik zwykły | `typicalScore` | środkowy wynik z 5 ostatnich ukończonych podejść w tempie | w interfejsie "Zwykle" |
 | pierwsze podejście dnia | `firstOfDayScore` | wynik pierwszego ukończonego podejścia w tempie danego dnia | |
 | źródło piosenek | `SongSource` | serwer zgodny z Song Source API | |
+| katalog utworów | `SongCatalog` | wszystko, co przeszukuje wyszukiwarka: Wikimedia Commons i dodane źródła | |
 | utwór wbudowany | `builtin` | utwór dostarczony z aplikacją | |
 | nagranie | `recording` | własna gra zapisana w wolnej grze | |
 | kopia zapasowa | `Backup` | plik JSON z całymi danymi aplikacji | |

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { downloadSongMidi, searchSource, type SongSummary } from '../../library/sourceClient';
+  import type { SongSummary } from '../../library/sourceClient';
   import { addSong, type SongRecord } from '../../library/songs';
-  import { listSources, type SourceRecord } from '../../library/sources';
+  import { listCatalogs, type SongCatalog } from '../../library/sources';
   import { AppError } from '../../shared/appError';
   import { attempt, reportError } from '../errors.svelte';
   import { formatClock, formatLicense } from '../format';
@@ -15,23 +15,23 @@
 
   let { library, onadded, onopensettings }: Props = $props();
 
-  interface SourceResults {
-    source: SourceRecord;
+  interface CatalogResults {
+    catalog: SongCatalog;
     items: SongSummary[];
     total: number;
     page: number;
     error: string | null;
   }
 
-  let sources: SourceRecord[] = $state.raw([]);
+  let catalogs: SongCatalog[] = $state.raw([]);
   let query = $state('');
-  let results: SourceResults[] = $state([]);
+  let results: CatalogResults[] = $state([]);
   let searching = $state(false);
   let downloading: string | null = $state(null);
 
   onMount(() => {
     void attempt(async () => {
-      sources = await listSources();
+      catalogs = await listCatalogs();
     });
   });
 
@@ -44,9 +44,9 @@
 
   async function runSearch(): Promise<void> {
     searching = true;
-    const answers = await Promise.allSettled(sources.map((source) => searchSource(source.url, query.trim())));
+    const answers = await Promise.allSettled(catalogs.map((catalog) => catalog.search(query.trim(), 1)));
     results = answers.map((answer, index) => ({
-      source: sources[index]!,
+      catalog: catalogs[index]!,
       items: answer.status === 'fulfilled' ? answer.value.items : [],
       total: answer.status === 'fulfilled' ? answer.value.total : 0,
       page: 1,
@@ -55,30 +55,32 @@
     searching = false;
   }
 
-  async function loadMore(entry: SourceResults): Promise<void> {
+  async function loadMore(entry: CatalogResults): Promise<void> {
     await attempt(async () => {
-      const page = await searchSource(entry.source.url, query.trim(), entry.page + 1);
-      entry.items = [...entry.items, ...page.items];
+      const page = await entry.catalog.search(query.trim(), entry.page + 1);
+      // Search results may shift between pages, so a song already listed can come again.
+      const listed = new Set(entry.items.map((item) => item.id));
+      entry.items = [...entry.items, ...page.items.filter((item) => !listed.has(item.id))];
       entry.page = page.page;
     });
   }
 
-  function inLibrary(source: SourceRecord, item: SongSummary): boolean {
+  function inLibrary(catalog: SongCatalog, item: SongSummary): boolean {
     return library.some(
-      (song) => song.origin.kind === 'source' && song.origin.sourceUrl === source.url && song.origin.remoteId === item.id,
+      (song) => song.origin.kind === 'source' && song.origin.sourceUrl === catalog.url && song.origin.remoteId === item.id,
     );
   }
 
-  async function download(source: SourceRecord, item: SongSummary): Promise<void> {
-    downloading = `${source.url}|${item.id}`;
+  async function download(catalog: SongCatalog, item: SongSummary): Promise<void> {
+    downloading = `${catalog.url}|${item.id}`;
     await attempt(async () => {
-      const midi = await downloadSongMidi(source.url, item.id);
+      const midi = await catalog.download(item.id);
       await addSong({
         title: item.title,
         composer: item.composer,
         difficulty: item.difficulty,
         license: item.license,
-        origin: { kind: 'source', sourceUrl: source.url, remoteId: item.id },
+        origin: { kind: 'source', sourceUrl: catalog.url, remoteId: item.id },
         midi,
       });
       onadded();
@@ -88,27 +90,24 @@
 </script>
 
 <section class="panel" aria-labelledby="search-title">
-  <h3 id="search-title">Szukaj utworów w źródłach</h3>
-  {#if sources.length === 0}
-    <p>
-      Nie masz jeszcze żadnego źródła utworów. Źródło to strona, z której aplikacja pobiera pliki MIDI. Adres źródła
-      dostaniesz od osoby, która je prowadzi.
-    </p>
-    <div><button onclick={onopensettings}>Dodaj źródło w ustawieniach</button></div>
-  {:else}
-    <form
+  <h3 id="search-title">Szukaj utworów w internecie</h3>
+  <p class="muted">
+    Wyszukiwarka przegląda pliki MIDI w Wikimedia Commons i w źródłach, które dodasz w ustawieniach. Tytuły są zwykle
+    po angielsku, więc szukaj po nazwisku kompozytora albo angielskiej nazwie utworu, na przykład Chopin albo Minuet.
+  </p>
+  <form
       class="row"
       onsubmit={(event) => {
         event.preventDefault();
         void runSearch();
       }}
     >
-      <input type="search" bind:value={query} placeholder="Tytuł albo kompozytor" aria-label="Czego szukasz" />
+      <input type="search" bind:value={query} placeholder="Kompozytor albo tytuł" aria-label="Czego szukasz" />
       <button class="primary" disabled={searching}>{searching ? 'Szukam...' : 'Szukaj'}</button>
     </form>
-    {#each results as entry (entry.source.url)}
+    {#each results as entry (entry.catalog.url)}
       <div class="source">
-        <p class="label">{entry.source.name}</p>
+        <p class="label">{entry.catalog.name}</p>
         {#if entry.error}
           <p class="error">{entry.error}</p>
         {:else if entry.items.length === 0}
@@ -125,11 +124,11 @@
                     .join(' · ')}
                 </span>
               </div>
-              {#if inLibrary(entry.source, item)}
+              {#if inLibrary(entry.catalog, item)}
                 <span class="have">Masz w bibliotece</span>
               {:else}
-                <button disabled={downloading !== null} onclick={() => download(entry.source, item)}>
-                  {downloading === `${entry.source.url}|${item.id}` ? 'Pobieram...' : 'Pobierz'}
+                <button disabled={downloading !== null} onclick={() => download(entry.catalog, item)}>
+                  {downloading === `${entry.catalog.url}|${item.id}` ? 'Pobieram...' : 'Pobierz'}
                 </button>
               {/if}
             </li>
@@ -140,7 +139,7 @@
         {/if}
       </div>
     {/each}
-  {/if}
+  <div><button onclick={onopensettings}>Dodaj inne źródło</button></div>
 </section>
 
 <style>

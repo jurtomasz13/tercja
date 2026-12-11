@@ -12,7 +12,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | `src/practice/` | silnik ćwiczenia, ocena, odtwarzacz, wolna gra, kalibracja | rysowania |
 | `src/midi/` | wejście z pianina i ekranu, nazwy nut | logiki ćwiczenia |
 | `src/audio/` | dźwięk fortepianu i metronom | decyzji, kiedy grać (to `practice/player.svelte.ts`) |
-| `src/library/` | baza IndexedDB, biblioteka utworów, źródła, klient API źródeł, kopia zapasowa | interfejsu |
+| `src/library/` | baza IndexedDB, biblioteka utworów, źródła, klient API źródeł, klient Wikimedia Commons, kopia zapasowa | interfejsu |
 | `src/progress/` | historia sesji i statystyki | wykresów (to `src/ui/components`) |
 | `src/settings/` | ustawienia użytkownika | |
 | `src/shared/` | `AppError`, `median` | czegokolwiek z dziedziny |
@@ -20,7 +20,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | `public/songs/` | utwory wbudowane i `catalog.json`, generowane przez `npm run songs` | ręcznie edytowanych plików MIDI |
 | `public/api/` | kontrakt `openapi.yaml` i przewodnik dla integratorów | |
 | `public/llms.txt` | opis API dla agentów AI | |
-| `scripts/` | `build-songs.ts`: definicje utworów wbudowanych | |
+| `scripts/` | `build-songs.ts`: definicje utworów wbudowanych i lista utworów pobieranych z Mutopia Project | |
 | `source-server/` | przykładowy serwer źródła i test kontraktu | kodu aplikacji |
 | `docs/` | dokumentacja projektu | |
 
@@ -32,7 +32,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | practice | ocena gry, tryby, pętle, odtwarzanie utworu, wolna gra | `src/practice` | `PracticeEngine`, `Player`, `FreePlay`, `accuracy`, `medalFor`, `estimateLatency` | `docs/modules/practice.md` |
 | midi | klawisze z pianina (Web MIDI przez USB, Web Bluetooth) i z ekranu | `src/midi` | `emitKey`, `onKey`, `heldKeys`, `connectMidi`, `connectBluetooth`, stan `midi` | |
 | audio | fortepian (smplr), metronom | `src/audio` | `startAudio`, `playNote`, `click`, `connectKeySound` | |
-| library | utwory, źródła, kopia zapasowa, baza | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
+| library | utwory, źródła, kopia zapasowa, baza | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `commonsClient.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
 | progress | sesje i statystyki | `src/progress` | `SessionWriter`, `listSessions`, `listSongSessions`, `practiceByDay`, `practiceThisWeek`, `practiceDaysByWeek`, `weekStreak`, `songProgress`, `measureTrouble`, `worstStretch` | |
 | settings | ustawienia | `src/settings` | `settings`, `updateSettings`, `updatePracticePreferences` | |
 | ui | ekrany, komponenty, motywy | `src/ui` | `App.svelte` wybiera ekran i włącza motyw (`applyTheme`) | |
@@ -41,7 +41,9 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 
 | Element | Gdzie | Do czego / jak użyć |
 |---|---|---|
-| wywołanie API źródeł | `src/library/sourceClient.ts` | `fetchSourceInfo`, `searchSource`, `downloadSongMidi`; sprawdza odpowiedzi |
+| wywołanie API źródeł | `src/library/sourceClient.ts` | `fetchSourceInfo`, `searchSource`, `downloadSongMidi`; sprawdza odpowiedzi; `request` i `requestJson` używa też klient Commons |
+| wyszukiwanie w Wikimedia Commons | `src/library/commonsClient.ts` | `searchCommons`, `downloadCommonsMidi` |
+| lista przeszukiwanych katalogów | `src/library/sources.ts` | `listCatalogs` |
 | typy API źródeł | `src/library/sourceApi.generated.ts` | generowane, nie edytować; `npm run api:types` |
 | błędy dla użytkownika | `src/shared/appError.ts`, `src/ui/errors.svelte.ts` | rzucaj `AppError` z polskim tekstem; w UI `attempt(async () => ...)` albo `reportError` |
 | ustawienia | `src/settings/settings.svelte.ts` | czytaj `settings`, zmieniaj `updateSettings` |
@@ -64,6 +66,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | wykresy | `src/ui/components/BarChart.svelte`, `LineChart.svelte` | słupki (dni, tygodnie, z linią celu), linia wartości z podanymi poziomami siatki |
 | pasek taktów z kłopotami | `src/ui/components/MeasureStrip.svelte` | takty utworu pocieniowane według `measureTrouble`, kliknięcie wybiera takt |
 | dane testowe utworu | `src/song/testing.ts` | `makeSong([[pitch, start, duration, hand], ...])` |
+| podstawiony `fetch` w testach | `src/library/testing.ts` | `stubFetch(jsonResponse(...), ...)`: odpowiedzi po kolei |
 
 ## 4. Reguły biznesowe używane w kilku miejscach (każda w jednym miejscu)
 

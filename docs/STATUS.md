@@ -29,14 +29,18 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
   każda opcja ma widoczny opis. Zastąpiły pola wyboru i suwaki w ustawieniach i w odtwarzaczu.
 - Odtwarzacz: sterowanie w stałej siatce, ustawienia ćwiczenia nakładają się na nuty zamiast je ściskać.
 - Ustawienia podzielone na tematy (Pianino, Dźwięk i nuty, Wygląd, Ćwiczenie, Źródła utworów, Kopia i informacje);
-  przycisk pianina w nagłówku otwiera "Pianino", "Dodaj źródło" w bibliotece otwiera "Źródła utworów".
+  przycisk pianina w nagłówku otwiera "Pianino", "Dodaj inne źródło" w bibliotece otwiera "Źródła utworów".
 - Telefon: żaden ekran nie jest szerszy niż 390 px (sprawdzone w emulacji telefonu).
 - Publikacja na GitHub Pages przy każdej zmianie w `main` (`.github/workflows/pages.yml`, z testami i `npm run check`).
 - Aplikacja PWA: biblioteka, odtwarzacz z trybami "Czekam na Ciebie", "Graj w tempie" i "Tylko słuchaj", wolna gra
   z nagrywaniem, postępy, ustawienia, kalibracja opóźnienia, kopia zapasowa.
 - Song Source API v1: `public/api/openapi.yaml`, przewodnik `public/api/song-source-api.md`, `public/llms.txt`,
   przykładowy serwer w `source-server/` z testem kontraktu.
-- Siedem utworów wbudowanych w domenie publicznej (`npm run songs`).
+- Szesnaście utworów wbudowanych w domenie publicznej (`npm run songs`): siedem zapisanych nutami w skrypcie
+  i dziewięć z Mutopia Project (menuety z Notatnika Anny Magdaleny Bach, Burgmüller op. 100 nr 1-3, Czajkowski
+  op. 39 nr 1 i 16, Czerny op. 821 nr 1). Utwory z Mutopii nie mają jeszcze poziomu trudności.
+- Wyszukiwarka utworów zawsze przegląda pliki MIDI w Wikimedia Commons (ponad 7000 plików), obok źródeł dodanych
+  w ustawieniach.
 - Zapis sesji przy pauzie, wyjściu i schowaniu aplikacji; jedno podejście daje jeden wpis w historii.
 - Pięć motywów wyglądu (Studio domyślny, Noc, Koncert, Papier, Kontrast), wybór w ustawieniach.
 - Pasek zakładek na telefonie mieści wszystkie cztery zakładki bez przewijania.
@@ -64,7 +68,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 - Kolejne kroki z badania, do decyzji, kiedy robić: osobne ustawienia dla konkretnego utworu, stopniowe wygaszanie podpowiedzi, bogatszy metronom
   (ósemki, akcent, metrum), w wolnej grze metronom i nazwy akordów, tendencja "spieszysz się / spóźniasz" dla taktów.
 - Stare ustawienia z celem dziennym w minutach zostają w zapisanych ustawieniach jako nieużywane pole `dailyGoalMin`.
-- Gotowe wyszukiwarki MIDI (Wikimedia Commons, Internet Archive, Mutopia): czy wbudować w aplikację.
+- Poziom trudności dziewięciu utworów z Mutopii (teraz "-", na końcu sortowania "Od łatwych"): jaki poziom 1-5 im
+  nadać.
 - Podpowiedź "Pobieram dźwięk fortepianu" pod głośnością znika po pobraniu i przesuwa to, co pod nią (drobne
   przesunięcie układu).
 
@@ -72,6 +77,8 @@ Plik stanu projektu. Krótko i aktualnie. To nie jest dziennik, historia jest w 
 
 | Data | Co uruchomiono | Wynik |
 |---|---|---|
+| 2026-12-11 | `npx vitest run`, `npm run check`, `npm run build` po dodaniu Wikimedia Commons i utworów z Mutopii | 60 testów przechodzi, 0 błędów |
+| 2026-12-11 | Edge (Playwright), telefon 390x844, zbudowana aplikacja: biblioteka, wyszukanie "Bach minuet" w Commons, pobranie | 16 utworów wbudowanych, 4 wyniki z Commons, utwór dodany do biblioteki, bez błędów w konsoli |
 | 2026-12-11 | `npx vitest run`, `npm run check` po ocenie rytmu i nowych statystykach | 54 testy przechodzą, 0 błędów |
 | 2026-12-11 | Edge (Playwright), telefon 390x844: utwór w trybie "Graj w tempie" bez klawiszy, wyniki, Postępy | okno wyników z paskiem taktów, Postępy bez przewijania w bok (tabela przewija się sama), bez błędów w konsoli |
 | 2026-12-11 | `npx vitest run` | 47 testów przechodzi |
