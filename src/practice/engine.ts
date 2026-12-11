@@ -56,7 +56,7 @@ const WAIT_EARLY_SEC = 0.3;
 const ON_TIME_SEC = 0.06;
 export const SPEED_UP_STEP = 0.05;
 export const SPEED_UP_MIN_ACCURACY = 0.9;
-const SPEED_UP_LIMIT = 1;
+export const SPEED_UP_LIMIT = 1;
 const WEAK_MEASURE_COUNT = 3;
 const EPSILON = 1e-6;
 

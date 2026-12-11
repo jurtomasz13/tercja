@@ -1,7 +1,7 @@
 # Tercja
 
-Aplikacja do nauki gry na pianinie cyfrowym podłączonym kablem USB. Pokazuje na żywo wciskane klawisze, prowadzi przez
-utwory z plików MIDI spadającymi nutami, ocenia grę i zapisuje postępy. Sprawdzana z Yamaha P-145.
+Aplikacja do nauki gry na pianinie cyfrowym podłączonym kablem USB albo przez Bluetooth. Pokazuje na żywo wciskane klawisze, prowadzi przez
+utwory z plików MIDI spadającymi nutami, ocenia grę i zapisuje postępy. Sprawdzana z Roland FP-30X.
 
 Działa w przeglądarce Google Chrome albo Microsoft Edge na komputerze i w Google Chrome na telefonie z Androidem.
 Można ją zainstalować jak zwykłą aplikację (ikona na ekranie) i używać bez internetu. Nie działa na iPhonie ani
@@ -31,15 +31,20 @@ npm install
 npm run dev
 ```
 
-Aplikacja działa pod adresem `http://localhost:5173`. Podłącz pianino kablem USB do gniazda USB TO HOST, kliknij
-"Połącz z pianinem" i zezwól przeglądarce na dostęp do urządzeń MIDI.
+Aplikacja działa pod adresem `http://localhost:5173`. Podłącz pianino kablem USB do kwadratowego gniazda (w Rolandzie
+"USB Computer", w Yamasze "USB TO HOST"), kliknij "Połącz kablem USB" i zezwól przeglądarce na dostęp do urządzeń
+MIDI. Pianino z Bluetooth MIDI (np. Roland FP-30X) łączy się bez kabla: w Ustawieniach kliknij "Połącz przez
+Bluetooth" i wybierz pianino z listy.
 
 ## Na telefonie
 
 Telefon potrzebuje aplikacji opublikowanej pod adresem `https://` (przeglądarka nie da dostępu do MIDI ze zwykłego
 `http://` w sieci domowej). Wersję do publikacji buduje `npm run build`, wynik jest w folderze `dist/` i można go
-wystawić na dowolnym hostingu stron statycznych, na przykład GitHub Pages. Pianino podłącza się do telefonu kablem
-USB przez przejściówkę OTG.
+wystawić na dowolnym hostingu stron statycznych. Repozytorium publikuje ją samo na GitHub Pages po każdej zmianie
+w gałęzi `main`: https://jurtomasz13.github.io/tercja/. Otwórz ten adres w Chrome i wybierz "Zainstaluj aplikację".
+
+Pianino łączy się z telefonem przez Bluetooth albo kablem USB-B na USB-C (albo przez przejściówkę OTG). Żeby telefon
+ładował się w czasie gry na kablu, potrzebny jest hub USB-C z gniazdem na ładowarkę (Power Delivery).
 
 ## Źródła utworów i API
 

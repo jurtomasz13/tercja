@@ -77,7 +77,7 @@
       <p class="label">Biblioteka</p>
       <h2>Utwory</h2>
     </div>
-    <div class="row">
+    <div class="add button-grid">
       <label class="button">
         Dodaj plik MIDI
         <input class="visually-hidden" type="file" accept=".mid,.midi,audio/midi" multiple onchange={(event) => importFiles(event.currentTarget.files)} />
@@ -96,7 +96,7 @@
     <div class="panel tip">
       <h3>Pierwszy raz?</h3>
       <p>
-        Podłącz pianino kablem USB (w telefonie przez przejściówkę OTG) i wybierz utwór z poziomem 1. W trybie
+        Połącz pianino kablem USB albo przez Bluetooth (Ustawienia, Pianino) i wybierz utwór z poziomem 1. W trybie
         "Czekam na Ciebie" utwór poczeka, aż naciśniesz podświetlone klawisze. Pomarańczowe nuty gra prawa ręka,
         niebieskie lewa.
       </p>
@@ -122,7 +122,7 @@
       options={[
         { value: 'recent', label: 'Ostatnio grane' },
         { value: 'title', label: 'Tytuł' },
-        { value: 'difficulty', label: 'Od najłatwiejszych' },
+        { value: 'difficulty', label: 'Od łatwych' },
       ]}
     />
   </div>
@@ -151,7 +151,8 @@
         <div class="score">
           {#if stats}
             <strong>{formatPercent(stats.bestAccuracy)}</strong>
-            <span class="muted">{medal ? MEDAL_LABELS[medal] : 'najlepszy wynik'} · grane {stats.attempts}×</span>
+            {@const caption = medal ? MEDAL_LABELS[medal] : stats.bestAccuracy === null ? 'jeszcze nieukończony' : 'najlepszy wynik'}
+            <span class="muted">{caption} · grane {stats.attempts}×</span>
           {:else}
             <span class="muted">jeszcze nie grane</span>
           {/if}
@@ -247,6 +248,12 @@
   .score strong {
     font-size: 24px;
     font-variant-numeric: tabular-nums;
+  }
+
+  .add {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 480px;
   }
 
   .actions {

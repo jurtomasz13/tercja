@@ -13,6 +13,7 @@
   import PianoCanvas from '../components/PianoCanvas.svelte';
   import PracticeSettings from '../components/PracticeSettings.svelte';
   import ResultsPanel from '../components/ResultsPanel.svelte';
+  import Stepper from '../components/Stepper.svelte';
   import Timeline from '../components/Timeline.svelte';
 
   let { songId, onexit }: { songId: string; onexit: () => void } = $props();
@@ -74,7 +75,7 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    if (!player || (event.target instanceof HTMLElement && event.target.closest('input, select, textarea'))) return;
+    if (!player || (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [role="slider"], .sheet'))) return;
     if (event.code === 'Space') {
       event.preventDefault();
       if (player.playing || player.countingIn) player.pause();
@@ -153,9 +154,15 @@
             onclose={() => player!.restart()}
           />
         </div>
-      {:else if !player.playing && !player.countingIn}
+      {:else if !player.playing && !player.countingIn && !showSettings}
         <div class="overlay">
           <button class="big-play primary" onclick={() => player!.play()}>Graj</button>
+        </div>
+      {/if}
+      <!-- Over the stage instead of below it, so opening the settings never squeezes the notes or moves the controls. -->
+      {#if showSettings}
+        <div class="sheet">
+          <PracticeSettings {player} />
         </div>
       {/if}
     {/if}
@@ -170,35 +177,38 @@
         loop={player.loop}
         onseek={(position) => player!.seek(position)}
       />
-      <div class="row">
-        <button class="primary play" onclick={() => (player!.playing || player!.countingIn ? player!.pause() : player!.play())}>
-          {player.playing || player.countingIn ? 'Pauza' : 'Graj'}
-        </button>
-        <button onclick={() => player!.seek(player!.loop?.start ?? 0)}>Od początku</button>
-        <button onclick={() => stepMeasure(-1)} aria-label="Takt wstecz">‹ Takt</button>
-        <button onclick={() => stepMeasure(1)} aria-label="Takt dalej">Takt ›</button>
-        <span class="group">
-          <button onclick={() => changeSpeed(-0.05)} aria-label="Wolniej">−</button>
-          <span class="value">Tempo {formatPercent(player.setup.speed)} ({Math.round(song.bpm * player.setup.speed)} BPM)</span>
-          <button onclick={() => changeSpeed(0.05)} aria-label="Szybciej">+</button>
-        </span>
-        <span class="group" role="status">
+      <div class="deck">
+        <div class="transport">
+          <button onclick={() => player!.seek(player!.loop?.start ?? 0)}>Od początku</button>
+          <button onclick={() => stepMeasure(-1)} aria-label="Takt wstecz">‹ Takt</button>
+          <button class="primary" onclick={() => (player!.playing || player!.countingIn ? player!.pause() : player!.play())}>
+            {player.playing || player.countingIn ? 'Pauza' : 'Graj'}
+          </button>
+          <button onclick={() => stepMeasure(1)} aria-label="Takt dalej">Takt ›</button>
+        </div>
+        <Stepper
+          label="Tempo"
+          value={player.setup.speed}
+          min={MIN_SPEED}
+          max={MAX_SPEED}
+          step={0.05}
+          format={(speed) => `Tempo ${formatPercent(speed)} · ${Math.round(song.bpm * speed)} BPM`}
+          onchange={(speed) => player!.setSpeed(speed)}
+        />
+        <div class="loop" role="status">
           {#if loopLabel}
             <span class="loop-on">{loopLabel}</span>
             <button onclick={extendLoop}>+ takt</button>
-            <button onclick={() => player!.setLoop(null)}>Wyłącz powtarzanie</button>
+            <button onclick={() => player!.setLoop(null)}>Wyłącz</button>
           {:else}
-            <button onclick={() => loopMeasure(player!.measure)}>Powtarzaj ten takt</button>
+            <button class="wide" onclick={() => loopMeasure(player!.measure)}>Powtarzaj ten takt</button>
           {/if}
-        </span>
-        <button class="more" aria-expanded={showSettings} onclick={() => (showSettings = !showSettings)}>
+        </div>
+        <button class:primary={showSettings} aria-expanded={showSettings} onclick={() => (showSettings = !showSettings)}>
           {showSettings ? 'Zamknij ustawienia' : 'Ustawienia ćwiczenia'}
         </button>
       </div>
     </footer>
-    {#if showSettings}
-      <PracticeSettings {player} />
-    {/if}
   {/if}
 </div>
 
@@ -206,7 +216,7 @@
   .player {
     height: 100dvh;
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: auto 1fr auto;
   }
 
   .bar {
@@ -324,32 +334,56 @@
     border-top: var(--rule-thin);
   }
 
-  .group {
-    display: inline-flex;
-    align-items: center;
+  .sheet {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background: var(--surface);
+  }
+
+  /* Fixed grid: buttons keep their place whatever they say, so nothing jumps while playing. */
+  .deck {
+    display: grid;
     gap: 8px;
   }
 
-  .value {
-    font-variant-numeric: tabular-nums;
-    padding: 0 4px;
+  .transport {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.4fr 1fr;
   }
 
-  .play {
-    min-width: 120px;
+  .transport button,
+  .loop button {
+    margin-right: calc(-1 * var(--rule-width));
+    padding: 0 8px;
+  }
+
+  .loop {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    min-height: var(--touch);
+  }
+
+  .loop .wide {
+    grid-column: 1 / -1;
   }
 
   .loop-on {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    min-height: var(--touch);
-    padding: 0 14px;
+    justify-content: center;
+    padding: 0 8px;
     font-weight: 700;
     background: var(--accent);
     color: var(--on-accent);
+    text-align: center;
+    line-height: 1.2;
   }
 
-  .more {
-    margin-left: auto;
+  @media (min-width: 1000px) {
+    .deck {
+      grid-template-columns: 2.4fr 1.6fr 1.6fr 1fr;
+      align-items: stretch;
+    }
   }
 </style>

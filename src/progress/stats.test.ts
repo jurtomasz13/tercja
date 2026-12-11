@@ -59,4 +59,13 @@ describe('songProgress', () => {
     expect(oda.history.map((point) => point.accuracy)).toEqual([0.6, 0.9]);
     expect(oda.lastPlayedAt).toBe(new Date(2026, 11, 6, 10).getTime());
   });
+
+  it('takes the best result and the chart only from attempts played to the end', () => {
+    const stopped = { ...session(6, 12, 1, 'oda', 12, 0), finished: false };
+    const oda = songProgress([session(6, 10, 3, 'oda', 9, 1), stopped]).get('oda')!;
+    expect(oda.attempts).toBe(2);
+    expect(oda.bestAccuracy).toBeCloseTo(0.9);
+    expect(oda.history.map((point) => point.accuracy)).toEqual([0.9]);
+    expect(oda.lastPlayedAt).toBe(new Date(2026, 11, 6, 12).getTime());
+  });
 });

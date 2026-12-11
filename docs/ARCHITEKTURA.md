@@ -2,7 +2,7 @@
 
 ## 1. Co to jest
 
-Aplikacja webowa do nauki gry na pianinie cyfrowym podłączonym przez USB-MIDI (sprawdzana z Yamaha P-145). Pokazuje
+Aplikacja webowa do nauki gry na pianinie cyfrowym podłączonym kablem USB albo przez Bluetooth MIDI (sprawdzana z Roland FP-30X). Pokazuje
 wciskane klawisze, prowadzi przez utwory z plików MIDI spadającymi nutami, ocenia grę i zapisuje postępy. Działa
 w Chrome i Edge na komputerze oraz w Chrome na Androidzie. Decyzja: `docs/adr/ADR-001-technologia.md`.
 
@@ -11,6 +11,7 @@ w Chrome i Edge na komputerze oraz w Chrome na Androidzie. Decyzja: `docs/adr/AD
 | System zewnętrzny | Kierunek | Jak się łączymy | Uwagi |
 |---|---|---|---|
 | pianino (USB-MIDI) | wejście | Web MIDI API (`navigator.requestMIDIAccess`) | tylko odczyt klawiszy i pedału |
+| pianino (Bluetooth MIDI) | wejście | Web Bluetooth (`navigator.bluetooth.requestDevice`), pakiety czyta `web-ble-midi` | pianino wybiera użytkownik z listy przeglądarki po każdym uruchomieniu |
 | próbki fortepianu | pobieranie | smplr, `smpldsnds.github.io`, kopia w Cache API | domena publiczna |
 | źródła piosenek | pobieranie | HTTP według `public/api/openapi.yaml` | adresy dodaje użytkownik |
 | IndexedDB przeglądarki | zapis i odczyt | biblioteka `idb` | jedyne miejsce danych |
@@ -18,11 +19,12 @@ w Chrome i Edge na komputerze oraz w Chrome na Androidzie. Decyzja: `docs/adr/AD
 ## 3. Kształt systemu
 
 ```
- pianino --USB--> Web MIDI --> midi/keyInput --+--> ui (klawiatura na ekranie)
- dotyk na klawiaturze ekranowej ---------------+--> practice/Player --> practice/PracticeEngine (ocena)
-                                                          |                 |
-                                         audio/piano <----+                 v
-                                                                progress/sessions (IndexedDB)
+ pianino --USB--> Web MIDI ------------+
+ pianino --Bluetooth--> Web Bluetooth --+--> midi/keyInput --+--> ui (klawiatura na ekranie)
+ dotyk na klawiaturze ekranowej -----------------------------+--> practice/Player --> practice/PracticeEngine (ocena)
+                                                                       |                 |
+                                                      audio/piano <----+                 v
+                                                                             progress/sessions (IndexedDB)
  źródła piosenek (HTTP) --> library/sourceClient --> library/songs (IndexedDB) --> song/parseMidi --> Song
 ```
 

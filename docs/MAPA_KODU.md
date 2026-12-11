@@ -30,7 +30,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 |---|---|---|---|---|
 | song | `Song` z pliku MIDI: nuty, ręce, takty, miary | `src/song` | `parseMidi`, typy w `song.ts` | `docs/modules/practice.md` |
 | practice | ocena gry, tryby, pętle, odtwarzanie utworu, wolna gra | `src/practice` | `PracticeEngine`, `Player`, `FreePlay`, `accuracy`, `medalFor`, `estimateLatency` | `docs/modules/practice.md` |
-| midi | klawisze z pianina (Web MIDI) i z ekranu | `src/midi` | `emitKey`, `onKey`, `heldKeys`, `connectMidi` | |
+| midi | klawisze z pianina (Web MIDI przez USB, Web Bluetooth) i z ekranu | `src/midi` | `emitKey`, `onKey`, `heldKeys`, `connectMidi`, `connectBluetooth`, stan `midi` | |
 | audio | fortepian (smplr), metronom | `src/audio` | `startAudio`, `playNote`, `click`, `connectKeySound` | |
 | library | utwory, źródła, kopia zapasowa, baza | `src/library` | `songs.ts`, `sources.ts`, `sourceClient.ts`, `backup.ts`, `db.ts` | `docs/modules/library.md` |
 | progress | sesje i statystyki | `src/progress` | `SessionWriter`, `listSessions`, `practiceByDay`, `streak`, `songProgress` | |
@@ -54,7 +54,10 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | zapis sesji | `src/progress/sessions.ts` | `SessionWriter`: jeden na podejście, `save` dodaje albo poprawia wpis, `startNew` zaczyna następny |
 | kolory i wymiary | `src/app.css` | zmienne CSS: wymiary w `:root`, kolory w blokach `[data-theme=...]`, klasa `on-stage` przełącza na kolory sceny odtwarzacza; Canvas czyta kolory przez `getComputedStyle` przy montowaniu |
 | motywy | `src/ui/theme.ts`, `src/ui/components/ThemePicker.svelte` | lista `THEMES`, `applyTheme`; wybór w ustawieniach |
-| wybór opcji | `src/ui/components/Choice.svelte` | grupa przycisków z jednym wybranym |
+| wybór opcji | `src/ui/components/Choice.svelte` | grupa równych przycisków z jednym wybranym; `description` opcji widać pod grupą (bez dymków, bo telefon ich nie pokaże) |
+| włącz / wyłącz | `src/ui/components/Toggle.svelte` | przełącznik z lampką WŁ./WYŁ., nazwą i opisem; zamiast pól wyboru (checkbox). Przełącznik nazw nut, używany w ustawieniach i przy utworze: `NoteNamesToggle.svelte` |
+| wartość liczbowa | `src/ui/components/Stepper.svelte` | − / pasek przeciągany palcem / +, z zakresem i krokiem; bez `description` wersja kompaktowa (tempo w odtwarzaczu); zamiast suwaków, poza paskiem utworu `Timeline` |
+| połączenie z pianinem | `src/ui/components/PianoConnection.svelte` | stan połączenia, przyciski USB i Bluetooth, instrukcje; panel w ustawieniach |
 | wykresy | `src/ui/components/BarChart.svelte`, `LineChart.svelte` | słupki dzienne, linia wyników |
 | dane testowe utworu | `src/song/testing.ts` | `makeSong([[pitch, start, duration, hand], ...])` |
 
@@ -67,6 +70,7 @@ indeksem, nie dowodem, że czegoś nie ma. Zmiana struktury = aktualizacja tej m
 | przypisanie rąk (dwie ścieżki albo podział na C4) | `src/song/parseMidi.ts` | `parseMidi.test.ts` |
 | akord w trybie czekania, okno czasowe, za wcześnie / za późno, opóźnienie wejścia, przyspieszanie pętli | `src/practice/engine.ts` | `engine.test.ts` |
 | seria dni, minuty dzienne | `src/progress/stats.ts` | `stats.test.ts` |
+| najlepszy wynik, medal i wykres utworu tylko z podejść zagranych do końca | `src/progress/stats.ts` `songProgress` | `stats.test.ts` |
 | minimalna długość zapisanej sesji (10 s), jedno podejście = jeden wpis | `src/progress/sessions.ts` `MIN_SESSION_SEC`, `SessionWriter` | `sessions.test.ts` |
 | odmiana rzeczownika po liczbie (1 podejście, 2 podejścia, 5 podejść) | `src/ui/format.ts` `countOf` | `format.test.ts` |
 | limit pliku MIDI 2 MB | `src/library/sourceClient.ts` `MAX_MIDI_BYTES`, sprawdzany w `src/library/songs.ts` `addSong` | |

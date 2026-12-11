@@ -254,6 +254,8 @@ body {
   min-height: 100dvh;
   display: grid;
   grid-template-rows: auto 1fr;
+  /* Never wider than the screen: a long line inside wraps or scrolls on its own instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 h1,
@@ -344,6 +346,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible,
+[role='slider']:focus-visible,
 .button:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
@@ -368,18 +371,20 @@ input[type='range'] {
   min-height: var(--touch);
 }
 
-input[type='checkbox'] {
-  accent-color: var(--accent);
-  width: 22px;
-  height: 22px;
-}
-
 .page {
   max-width: 1100px;
   margin: 0 auto;
   padding: 32px var(--gap) 64px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+}
+
+/* Equal buttons side by side, or one under another on a phone, all full width. */
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
 }
 
 .row {
@@ -404,14 +409,6 @@ input[type='checkbox'] {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--touch);
-  cursor: pointer;
 }
 
 .empty {

@@ -38,4 +38,5 @@ Jedno pojęcie = jeden identyfikator w całym projekcie (bez synonimów).
 | kopia zapasowa | `Backup` | plik JSON z całymi danymi aplikacji | |
 | nazwy nut | `NoteNaming` | `polish` (C D E F G A H), `english` (B), `solfege` (Do Re Mi) | |
 | motyw | `Theme` | zestaw kolorów i krojów pisma: `studio`, `night` (Noc), `concert` (Koncert), `paper` (Papier), `contrast` (Kontrast) | |
+| połączenie Bluetooth | `bluetooth`, `connectBluetooth`, `bluetoothPiano` | pianino wysyła klawisze bez kabla (Bluetooth MIDI) | wybór z listy przeglądarki |
 | scena | `stage` | ciemne pole odtwarzacza ze spadającymi nutami | klasa CSS `on-stage` |

@@ -25,7 +25,8 @@ Przed każdym przepisem sprawdź `MAPA_KODU.md`, czy to już nie istnieje.
 1. Pole i wartość domyślna w `Settings` albo `PracticePreferences` (`src/settings/settings.svelte.ts`). Stare zapisane
    ustawienia dostaną wartość domyślną przy wczytaniu.
 2. Kontrolka w `SettingsScreen.svelte` (ustawienia ogólne) albo `PracticeSettings.svelte` (ustawienia ćwiczenia),
-   zmiana przez `updateSettings` w `attempt(...)`.
+   zmiana przez `updateSettings` w `attempt(...)`. Kontrolki: `Toggle` (tak/nie), `Choice` (jedna z kilku),
+   `Stepper` (liczba). Opcja, której działanie nie wynika z nazwy, dostaje krótki opis; nie używaj zwykłego pola wyboru ani suwaka.
 3. Użycie: czytaj `settings.<pole>`.
 
 ## Nowy magazyn albo indeks w bazie

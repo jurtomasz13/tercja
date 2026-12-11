@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionWriter, type SessionRecord } from './sessions';
 
 function attempt(hits: number, finished: boolean): Omit<SessionRecord, 'id'> {
@@ -36,6 +36,9 @@ const failOnError = (error: unknown) => {
 };
 
 describe('SessionWriter', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   it('updates the finished attempt even when a new attempt starts before the save completes', async () => {
     const history = slowHistory();
     const writer = new SessionWriter(history.put);
@@ -45,7 +48,7 @@ describe('SessionWriter', () => {
     writer.save(attempt(2, true), failOnError);
     writer.startNew();
     writer.save(attempt(5, false), failOnError);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.runAllTimersAsync();
 
     expect([...history.stored.values()].map(({ id, hits, finished }) => ({ id, hits, finished }))).toEqual([
       { id: 1, hits: 2, finished: true },
@@ -58,7 +61,7 @@ describe('SessionWriter', () => {
     const writer = new SessionWriter(history.put);
 
     writer.save({ ...attempt(1, false), practiceSec: 9 }, failOnError);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await vi.runAllTimersAsync();
 
     expect(history.stored.size).toBe(0);
   });

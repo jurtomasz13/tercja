@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Tercja: nauka gry na pianinie',
         short_name: 'Tercja',
-        description: 'Nauka gry na pianinie cyfrowym podłączonym kablem USB.',
+        description: 'Nauka gry na pianinie cyfrowym podłączonym kablem USB albo przez Bluetooth.',
         lang: 'pl',
         theme_color: '#ffffff',
         background_color: '#f4f5f7',

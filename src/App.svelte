@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { seedBuiltinSongs } from './library/songs';
-  import { connectIfAllowed, connectMidi, midi } from './midi/midiAccess.svelte';
+  import { connectIfAllowed, midi } from './midi/midiAccess.svelte';
   import { loadSettings, settings } from './settings/settings.svelte';
   import { attempt, errorBar } from './ui/errors.svelte';
   import { applyTheme } from './ui/theme';
@@ -9,9 +9,9 @@
   import LibraryScreen from './ui/screens/LibraryScreen.svelte';
   import PlayerScreen from './ui/screens/PlayerScreen.svelte';
   import ProgressScreen from './ui/screens/ProgressScreen.svelte';
-  import SettingsScreen from './ui/screens/SettingsScreen.svelte';
+  import SettingsScreen, { type SettingsSection } from './ui/screens/SettingsScreen.svelte';
 
-  type Screen = { name: 'library' } | { name: 'player'; songId: string } | { name: 'free' } | { name: 'progress' } | { name: 'settings' };
+  type Screen = { name: 'library' } | { name: 'player'; songId: string } | { name: 'free' } | { name: 'progress' } | { name: 'settings'; section: SettingsSection };
 
   const tabs = [
     { name: 'library', label: 'Utwory' },
@@ -36,12 +36,12 @@
   $effect(() => applyTheme(settings.theme));
 
   const pianoLabel = $derived.by(() => {
+    if (midi.devices.length > 0) return `Pianino: ${midi.devices[0]}`;
     if (midi.status === 'unsupported') return 'Ta przeglądarka nie obsługuje pianina';
-    if (midi.status === 'ready' && midi.devices.length > 0) return `Pianino: ${midi.devices[0]}`;
     if (midi.status === 'ready') return 'Pianino niepodłączone';
     return 'Połącz z pianinem';
   });
-  const pianoConnected = $derived(midi.status === 'ready' && midi.devices.length > 0);
+  const pianoConnected = $derived(midi.devices.length > 0);
 </script>
 
 {#if screen.name === 'player'}
@@ -53,7 +53,7 @@
     <span class="brand"><span class="mark" aria-hidden="true"></span>Tercja</span>
     <nav aria-label="Główne">
       {#each tabs as tab (tab.name)}
-        <button class:active={screen.name === tab.name} aria-current={screen.name === tab.name ? 'page' : undefined} onclick={() => (screen = { name: tab.name })}>
+        <button class:active={screen.name === tab.name} aria-current={screen.name === tab.name ? 'page' : undefined} onclick={() => (screen = tab.name === 'settings' ? { name: 'settings', section: 'piano' } : { name: tab.name })}>
           {tab.label}
         </button>
       {/each}
@@ -61,10 +61,7 @@
     <button
       class="piano"
       class:connected={pianoConnected}
-      onclick={() => {
-        if (midi.status === 'idle') void attempt(connectMidi);
-        else screen = { name: 'settings' };
-      }}
+      onclick={() => (screen = { name: 'settings', section: 'piano' })}
     >
       <span class="dot" aria-hidden="true"></span>{pianoLabel}
     </button>
@@ -74,13 +71,13 @@
     {#if ready}
       {#key dataVersion}
         {#if screen.name === 'library'}
-          <LibraryScreen onplay={(songId) => (screen = { name: 'player', songId })} onopensettings={() => (screen = { name: 'settings' })} />
+          <LibraryScreen onplay={(songId) => (screen = { name: 'player', songId })} onopensettings={() => (screen = { name: 'settings', section: 'songs' })} />
         {:else if screen.name === 'free'}
           <FreePlayScreen />
         {:else if screen.name === 'progress'}
           <ProgressScreen />
         {:else if screen.name === 'settings'}
-          <SettingsScreen ondataimported={() => dataVersion++} />
+          <SettingsScreen section={screen.section} onsection={(section) => (screen = { name: 'settings', section })} ondataimported={() => dataVersion++} />
         {/if}
       {/key}
     {:else}

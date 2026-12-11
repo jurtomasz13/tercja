@@ -60,6 +60,10 @@ export function streak(sessions: readonly SessionRecord[], now: number): number 
   return count;
 }
 
+/**
+ * Best result rule: only attempts played to the end count for the best result, the medal and the chart. A perfect
+ * first minute of a song is not a perfect song. Interrupted attempts still count as attempts and as practice time.
+ */
 export function songProgress(sessions: readonly SessionRecord[]): Map<string, SongProgress> {
   const bySong = new Map<string, SongProgress>();
   const chronological = [...sessions].sort((a, b) => a.startedAt - b.startedAt);
@@ -68,7 +72,7 @@ export function songProgress(sessions: readonly SessionRecord[]): Map<string, So
     const progress = bySong.get(session.songId) ?? { attempts: 0, bestAccuracy: null, lastPlayedAt: 0, history: [] };
     progress.attempts++;
     progress.lastPlayedAt = session.startedAt;
-    const value = accuracy(session);
+    const value = session.finished ? accuracy(session) : null;
     if (value !== null) {
       progress.history.push({ at: session.startedAt, accuracy: value });
       progress.bestAccuracy = Math.max(progress.bestAccuracy ?? 0, value);

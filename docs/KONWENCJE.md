@@ -13,6 +13,7 @@ powtarzaj ich tutaj.
 | czytanie i zapis MIDI | @tonejs/midi 2.0.28 (MIT) | midi-file, własny parser | ADR-001 |
 | dźwięk fortepianu | smplr 1.3.0 (MIT), `SplendidGrandPiano` z `CacheStorage` | Tone.js, soundfont-player | ADR-001 |
 | dane | idb 8.0.4 (ISC), tylko przez `src/library/db.ts` | localStorage, Dexie | ADR-001 |
+| pakiety Bluetooth MIDI | web-ble-midi 0.1.0 (MIT), tylko `BLEMIDIStreamParser` i stałe UUID; połączenie własne w `src/midi/midiAccess.svelte.ts`, typy @types/web-bluetooth 0.0.22 (MIT) | klasa `BLEMIDIDevice` z tej biblioteki (jej błędy nie dają się przechwycić i pokazać po polsku), własny parser | ADR-001 |
 | wykresy | własne SVG w `src/ui/components/BarChart.svelte` i `LineChart.svelte` | biblioteki wykresów | ADR-001 |
 | rysowanie nut i klawiatury | Canvas 2D w `src/ui/components/PianoCanvas.svelte` | WebGL, DOM na każdy klawisz | ADR-001 |
 | błędy | `AppError` z polskim komunikatem (`src/shared/appError.ts`), pokazywany przez `reportError` | `alert`, ciche łapanie | |
@@ -39,6 +40,9 @@ Sprawy opisanej tutaj sesje nie zgłaszają ponownie.
 |---|---|---|---|
 | technologia, dane, API | aplikacja webowa, dane na urządzeniu z kopią, otwarty protokół źródeł (ADR-001) | wybór właściciela | 2026-12-06 |
 | `rules/typescript-svelte.md`: jedna warstwa z cache do API | `src/library/sourceClient.ts` bez cache i deduplikacji | zapytania do źródeł padają tylko po kliknięciu "Szukaj" albo "Pobierz" | 2026-12-06 |
+| publikacja | GitHub Pages z gałęzi `main` przez `.github/workflows/pages.yml` | zgoda właściciela, darmowe, repozytorium publiczne | 2026-12-11 |
+| pianino przez Bluetooth | przycisk w aplikacji (Web Bluetooth), nie aplikacja pomocnicza | prostsze dla użytkownika, wybór właściciela | 2026-12-11 |
+| wygląd kontrolek | styl panelu maszyny (HMI): `Toggle`, `Stepper`, `Choice`, każda opcja z widocznym opisem | prośba właściciela: zwykłe pola wyboru wyglądały źle i nie mówiły, co robią | 2026-12-11 |
 | przykładowy serwer źródła | `source-server/` ma własną funkcję normalizacji tekstu do wyszukiwania zamiast importu z `src/` | serwer ma dać się skopiować i uruchomić bez reszty repozytorium; import typów znika przy uruchomieniu | 2026-12-06 |
 
 ## Polecenia

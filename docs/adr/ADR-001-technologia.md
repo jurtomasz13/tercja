@@ -6,6 +6,12 @@
 
 ## Kontekst
 
+Aktualizacja 2026-12-11: właściciel ma Rolanda FP-30X, nie Yamahę P-145. Decyzja się nie zmienia. FP-30X
+ma gniazdo "USB Computer" (USB typu B, MIDI i dźwięk), osobne gniazdo "USB Memory" na pendrive i Bluetooth MIDI
+(roland.com, FP-30X, specyfikacja). Aplikacja łączy się kablem USB (Web MIDI) albo przez Bluetooth MIDI (Web Bluetooth,
+pakiety czyta biblioteka web-ble-midi). Web Bluetooth działa w tych samych przeglądarkach co Web MIDI: Chrome i Edge
+na komputerze, Chrome na Androidzie (developer.chrome.com, Web Bluetooth).
+
 Wymagania właściciela: aplikacja do nauki gry na pianinie Yamaha P-145, działająca na komputerze z Windows i na
 telefonie z Androidem. Pokazuje na żywo wciskane klawisze, prowadzi przez utwory z plików MIDI (kolejne klawisze,
 tempo), ma rozbudowane tryby ćwiczenia, ulubione, historię i statystyki. Inni ludzie mają móc pisać integracje

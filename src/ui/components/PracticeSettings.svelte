@@ -1,28 +1,46 @@
 <script lang="ts">
-  import { HANDS_LABELS, MODE_LABELS, SPEED_UP_MIN_ACCURACY, SPEED_UP_STEP, type HandsChoice, type PracticeMode } from '../../practice/engine';
+  import { HANDS_LABELS, MODE_LABELS, SPEED_UP_LIMIT, SPEED_UP_MIN_ACCURACY, SPEED_UP_STEP, type HandsChoice, type PracticeMode } from '../../practice/engine';
   import type { Player, PlayerSetup } from '../../practice/player.svelte';
   import { settings, updatePracticePreferences, updateSettings, type PracticePreferences } from '../../settings/settings.svelte';
   import { attempt } from '../errors.svelte';
   import { formatPercent, formatSemitones } from '../format';
   import Choice from './Choice.svelte';
+  import NoteNamesToggle from './NoteNamesToggle.svelte';
+  import Stepper from './Stepper.svelte';
+  import Toggle from './Toggle.svelte';
 
   let { player }: { player: Player } = $props();
 
-  const MODE_HINTS: Record<PracticeMode, string> = {
-    wait: 'Utwór stoi, dopóki nie zagrasz podświetlonych klawiszy',
-    flow: 'Utwór leci w swoim tempie, a aplikacja liczy trafienia',
-    listen: 'Aplikacja gra utwór sama, bez oceny',
+  const MODE_DESCRIPTIONS: Record<PracticeMode, string> = {
+    wait: 'Utwór stoi, dopóki nie zagrasz podświetlonych klawiszy. Dobre na początek nauki.',
+    flow: 'Utwór leci w swoim tempie, a aplikacja liczy, ile nut trafiłeś na czas.',
+    listen: 'Aplikacja gra utwór sama, bez oceny. Posłuchaj, jak ma brzmieć.',
   };
-  const modes = (['wait', 'flow', 'listen'] as const).map((value) => ({ value, label: MODE_LABELS[value], hint: MODE_HINTS[value] }));
-  const hands = (['both', 'right', 'left'] as const).map((value: HandsChoice) => ({ value, label: HANDS_LABELS[value] }));
-  const sounds: Array<{ key: keyof PracticePreferences; label: string }> = [
-    { key: 'accompaniment', label: 'Graj drugą rękę i akompaniament' },
-    { key: 'guideSound', label: 'Podpowiadaj dźwiękiem moją partię' },
-    { key: 'metronome', label: 'Metronom' },
-    { key: 'countIn', label: 'Odliczanie przed startem' },
+  const HANDS_DESCRIPTIONS: Record<HandsChoice, string> = {
+    both: 'Grasz całość obiema rękami.',
+    right: 'Grasz pomarańczowe nuty. Niebieskie może zagrać aplikacja.',
+    left: 'Grasz niebieskie nuty. Pomarańczowe może zagrać aplikacja.',
+  };
+  const modes = (['wait', 'flow', 'listen'] as const).map((value) => ({ value, label: MODE_LABELS[value], description: MODE_DESCRIPTIONS[value] }));
+  const hands = (['both', 'right', 'left'] as const).map((value) => ({ value, label: HANDS_LABELS[value], description: HANDS_DESCRIPTIONS[value] }));
+  type SoundKey = Exclude<keyof PracticePreferences, 'mode' | 'hands'>;
+  const sounds: Array<{ key: SoundKey; label: string; description: string }> = [
+    {
+      key: 'accompaniment',
+      label: 'Druga ręka i akompaniament',
+      description: 'Gdy ćwiczysz jedną rękę, aplikacja gra resztę utworu.',
+    },
+    {
+      key: 'guideSound',
+      label: 'Podpowiedź dźwiękiem',
+      description: 'Aplikacja gra też Twoją partię, żebyś słyszał, jak ma brzmieć.',
+    },
+    { key: 'metronome', label: 'Metronom', description: 'Stuka równo na każdą miarę, żeby łatwiej trzymać tempo.' },
+    { key: 'countIn', label: 'Odliczanie', description: 'Przed startem jeden takt stuknięć, żebyś złapał tempo.' },
     {
       key: 'speedUp',
-      label: `Przyspieszaj o ${formatPercent(SPEED_UP_STEP)} po pętli zagranej na ${formatPercent(SPEED_UP_MIN_ACCURACY)} i więcej`,
+      label: 'Przyspieszanie w pętli',
+      description: `Po przejściu pętli na ${formatPercent(SPEED_UP_MIN_ACCURACY)} i więcej tempo rośnie o ${formatPercent(SPEED_UP_STEP)}, aż do ${formatPercent(SPEED_UP_LIMIT)}.`,
     },
   ];
 
@@ -40,51 +58,54 @@
   <fieldset>
     <legend class="label">Dźwięk</legend>
     {#each sounds as sound (sound.key)}
-      <label class="check">
-        <input
-          type="checkbox"
-          checked={player.setup[sound.key] as boolean}
-          onchange={(event) => change({ [sound.key]: event.currentTarget.checked })}
-        />
-        {sound.label}
-      </label>
+      <Toggle
+        label={sound.label}
+        description={sound.description}
+        checked={player.setup[sound.key]}
+        onchange={(checked) => change({ [sound.key]: checked })}
+      />
     {/each}
   </fieldset>
 
   <fieldset>
     <legend class="label">Utwór</legend>
-    <div class="row">
-      <span>Transpozycja: {player.setup.transpose > 0 ? '+' : ''}{formatSemitones(player.setup.transpose)}</span>
-      <button onclick={() => change({ transpose: Math.max(-12, player.setup.transpose - 1) })} aria-label="Niżej o pół tonu">−</button>
-      <button onclick={() => change({ transpose: Math.min(12, player.setup.transpose + 1) })} aria-label="Wyżej o pół tonu">+</button>
-    </div>
-    <label class="check">
-      <input type="checkbox" checked={player.setup.handsSwapped} onchange={(event) => change({ handsSwapped: event.currentTarget.checked })} />
-      Zamień ręce (gdy aplikacja pomyliła lewą z prawą)
-    </label>
+    <Stepper
+      label="Transpozycja"
+      description="Przesuwa cały utwór wyżej albo niżej."
+      value={player.setup.transpose}
+      min={-12}
+      max={12}
+      step={1}
+      format={(value) => (value === 0 ? 'bez zmian' : `${value > 0 ? '+' : '−'}${formatSemitones(Math.abs(value))}`)}
+      onchange={(transpose) => change({ transpose })}
+    />
+    <Toggle
+      label="Zamień ręce"
+      description="Gdy w tym utworze aplikacja pomyliła lewą rękę z prawą."
+      checked={player.setup.handsSwapped}
+      onchange={(handsSwapped) => change({ handsSwapped })}
+    />
   </fieldset>
 
   <fieldset>
     <legend class="label">Widok</legend>
-    <label class="check">
-      <input type="checkbox" checked={settings.showNoteNames} onchange={(event) => attempt(() => updateSettings({ showNoteNames: event.currentTarget.checked }))} />
-      Nazwy nut na klawiszach
-    </label>
-    <label class="check">
-      <input type="checkbox" checked={settings.fullKeyboard} onchange={(event) => attempt(() => updateSettings({ fullKeyboard: event.currentTarget.checked }))} />
-      Cała klawiatura (88 klawiszy)
-    </label>
-    <label class="check">
-      Widać {settings.lookAheadSec} s do przodu
-      <input
-        type="range"
-        min="1.5"
-        max="8"
-        step="0.5"
-        value={settings.lookAheadSec}
-        onchange={(event) => attempt(() => updateSettings({ lookAheadSec: Number(event.currentTarget.value) }))}
-      />
-    </label>
+    <NoteNamesToggle />
+    <Toggle
+      label="Cała klawiatura"
+      description="Wszystkie 88 klawiszy. Wyłączone: oktawy, których używa utwór, co najmniej dwie."
+      checked={settings.fullKeyboard}
+      onchange={(fullKeyboard) => attempt(() => updateSettings({ fullKeyboard }))}
+    />
+    <Stepper
+      label="Widok do przodu"
+      description="Ile sekund utworu widać nad klawiaturą."
+      value={settings.lookAheadSec}
+      min={1.5}
+      max={8}
+      step={0.5}
+      format={(value) => `${value.toLocaleString('pl-PL')} s`}
+      onchange={(lookAheadSec) => attempt(() => updateSettings({ lookAheadSec }))}
+    />
   </fieldset>
 </div>
 
@@ -95,9 +116,6 @@
     gap: 20px;
     padding: 16px;
     background: var(--surface);
-    border-top: var(--rule-thin);
-    max-height: 50dvh;
-    overflow: auto;
   }
 
   fieldset {
@@ -105,15 +123,12 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 4px;
+    align-content: start;
+    min-width: 0;
   }
 
   legend {
     padding: 0;
     margin-bottom: 6px;
-  }
-
-  button {
-    min-width: var(--touch);
   }
 </style>

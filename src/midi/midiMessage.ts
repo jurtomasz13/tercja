@@ -13,7 +13,7 @@ export function readMidiMessage(data: Uint8Array): KeyMessage | null {
   const [status = 0, first = 0, second = 0] = data;
   const kind = status & 0xf0;
   if (kind === NOTE_ON && second > 0) return { type: 'on', pitch: first, velocity: second / 127 };
-  // Many keyboards, Yamaha's included, send "note on" with velocity 0 instead of "note off".
+  // Many keyboards send "note on" with velocity 0 instead of "note off".
   if (kind === NOTE_OFF || kind === NOTE_ON) return { type: 'off', pitch: first };
   if (kind === CONTROL_CHANGE && first === SUSTAIN_PEDAL) return { type: 'sustain', on: second >= 64 };
   return null;
